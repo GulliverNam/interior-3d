@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>철산한신아파트 33평 · 인터랙티브 3D 평면 뷰어</title>
@@ -425,11 +425,37 @@
     @media (hover: none) {
       .guide-card { display: none; }
     }
+    .mobile-dock, .walk-pad { display: none; }
+    @media (max-width: 900px) and (pointer: coarse) {
+      .topbar { pointer-events: none; }
+      .title-card { pointer-events: auto; max-width: calc(100vw - 20px); }
+      .controls-card, .rooms-card { display: none; }
+      .controls-card.mobile-open { display: flex; position: fixed; top: calc(72px + env(safe-area-inset-top)); left: 10px; right: 10px; max-height: 30vh; overflow: auto; flex-wrap: wrap; z-index: 32; }
+      .room-bar { display: none; }
+      .room-bar.mobile-open { display: flex; position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 31; }
+      .rooms-card { display: flex; width: 100%; max-height: 22vh; flex-wrap: wrap; overflow-y: auto; }
+      .mobile-dock { display: flex; position: fixed; z-index: 35; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); justify-content: center; gap: 8px; padding: 8px; }
+      .mobile-dock button { min-height: 44px; flex: 1; padding: 9px 10px; font-size: 13px; }
+      .furn-panel { z-index: 34; bottom: calc(68px + env(safe-area-inset-bottom)); max-height: min(58vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
+      .walk-pad { display: none; position: fixed; z-index: 25; left: 20px; bottom: calc(84px + env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%; border: 1px solid rgba(44,82,104,.25); background: rgba(255,255,255,.34); touch-action: none; }
+      .walk-pad.visible { display: block; }
+      .walk-pad::before { content: '이동'; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(44,82,104,.6); font-size: 12px; font-weight: 700; pointer-events: none; }
+      .walk-pad-thumb { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(44,82,104,.76); box-shadow: 0 3px 10px #0003; pointer-events: none; }
+      #canvas-wrap, #canvas-wrap canvas { touch-action: none; }
+      button { min-height: 40px; }
+    }
   </style>
 </head>
 <body>
   <div id="canvas-wrap" aria-label="철산한신아파트 3D 평면도 뷰어"></div>
   <div id="labels-layer"></div>
+  <div class="card mobile-dock" id="mobile-dock" aria-label="모바일 조작">
+    <button id="mobile-orbit" class="active">3D 둘러보기</button>
+    <button id="mobile-walk">1인칭 걷기</button>
+    <button id="mobile-rooms">방 선택</button>
+    <button id="mobile-more">설정</button>
+  </div>
+  <div class="walk-pad" id="walk-pad" aria-label="이동 패드"><div class="walk-pad-thumb" id="walk-pad-thumb"></div></div>
 
   <div class="topbar">
     <div class="card title-card">
@@ -1427,7 +1453,10 @@
         lastX: 0,
         lastY: 0,
         keys: new Set(),
-        targetPos: null
+        targetPos: null,
+        touchMoveX: 0,
+        touchMoveY: 0,
+        pinchDistance: 0
       };
 
       function flyTo(camPos, lookAt, duration = 680) {
@@ -1490,6 +1519,9 @@
             walkState.pitch = Math.asin(Math.max(-0.8, Math.min(0.8, dir.y)));
           }
           walkState.targetPos = null;
+          document.getElementById('walk-pad').classList.add('visible');
+          document.getElementById('mobile-walk').classList.add('active');
+          document.getElementById('mobile-orbit').classList.remove('active');
           guide.innerHTML = `
             <strong>1인칭 클릭 이동 안내</strong>
             <div><span class="kbd">바닥 클릭</span> 클릭한 위치로 걸어서 이동</div>
@@ -1503,6 +1535,11 @@
           wrap.classList.remove('walk-mode');
           controls.enabled = true;
           walkState.targetPos = null;
+          document.getElementById('walk-pad').classList.remove('visible');
+          walkState.touchMoveX = 0;
+          walkState.touchMoveY = 0;
+          document.getElementById('mobile-orbit').classList.add('active');
+          document.getElementById('mobile-walk').classList.remove('active');
           camera.fov = 46;
           camera.updateProjectionMatrix();
           const look = new THREE.Vector3();
@@ -1522,6 +1559,51 @@
 
       document.getElementById('btn-orbit').onclick = () => setMode('orbit');
       document.getElementById('btn-walk').onclick = () => setMode('walk');
+      document.getElementById('mobile-orbit').onclick = () => setMode('orbit');
+      document.getElementById('mobile-walk').onclick = () => setMode('walk');
+      document.getElementById('mobile-rooms').onclick = () => document.querySelector('.room-bar').classList.toggle('mobile-open');
+      document.getElementById('mobile-more').onclick = () => document.querySelector('.controls-card').classList.toggle('mobile-open');
+      document.querySelectorAll('#room-buttons button').forEach((button) => button.addEventListener('click', () => {
+        document.querySelector('.room-bar').classList.remove('mobile-open');
+      }));
+
+      const walkPad = document.getElementById('walk-pad');
+      const walkPadThumb = document.getElementById('walk-pad-thumb');
+      let walkPadPointer = null;
+      const updateWalkPad = (event) => {
+        const rect = walkPad.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const max = rect.width * 0.31;
+        const dx = event.clientX - cx;
+        const dy = event.clientY - cy;
+        const len = Math.hypot(dx, dy);
+        const scale = len > max ? max / len : 1;
+        const x = dx * scale;
+        const y = dy * scale;
+        walkPadThumb.style.transform = `translate(${x}px, ${y}px)`;
+        walkState.touchMoveX = x / max;
+        walkState.touchMoveY = y / max;
+      };
+      walkPad.addEventListener('pointerdown', (event) => {
+        if (state.mode !== 'walk') return;
+        event.preventDefault();
+        walkPadPointer = event.pointerId;
+        walkPad.setPointerCapture(event.pointerId);
+        updateWalkPad(event);
+      });
+      walkPad.addEventListener('pointermove', (event) => {
+        if (event.pointerId === walkPadPointer) updateWalkPad(event);
+      });
+      const releaseWalkPad = (event) => {
+        if (event.pointerId !== walkPadPointer) return;
+        walkPadPointer = null;
+        walkState.touchMoveX = 0;
+        walkState.touchMoveY = 0;
+        walkPadThumb.style.transform = '';
+      };
+      walkPad.addEventListener('pointerup', releaseWalkPad);
+      walkPad.addEventListener('pointercancel', releaseWalkPad);
 
       document.getElementById('btn-look-direction').onclick = (e) => {
         state.reverseLookDrag = !state.reverseLookDrag;
@@ -1978,9 +2060,44 @@
       rebuildPlacedFurniture();
 
       let downPos = { x: 0, y: 0 };
+      const walkTouchPoints = new Map();
+      let walkPinchActive = false;
+      let walkSuppressTapUntil = 0;
+      renderer.domElement.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'touch' || state.mode !== 'walk') return;
+        walkTouchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (walkTouchPoints.size === 2) {
+          walkPinchActive = true;
+          walkSuppressTapUntil = Date.now() + 700;
+          walkState.looking = false;
+          const points = [...walkTouchPoints.values()];
+          walkState.pinchDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+        }
+      }, true);
+      window.addEventListener('pointermove', (event) => {
+        if (!walkTouchPoints.has(event.pointerId) || state.mode !== 'walk') return;
+        walkTouchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (walkTouchPoints.size < 2) return;
+        const points = [...walkTouchPoints.values()];
+        const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+        if (walkState.pinchDistance > 0) {
+          camera.fov = Math.max(30, Math.min(70, camera.fov - (distance - walkState.pinchDistance) * 0.12));
+          camera.updateProjectionMatrix();
+        }
+        walkState.pinchDistance = distance;
+      }, { passive: true });
+      const clearWalkTouch = (event) => {
+        walkTouchPoints.delete(event.pointerId);
+        if (walkTouchPoints.size < 2) {
+          walkState.pinchDistance = 0;
+          walkPinchActive = false;
+        }
+      };
+      window.addEventListener('pointerup', clearWalkTouch);
+      window.addEventListener('pointercancel', clearWalkTouch);
       renderer.domElement.addEventListener('pointerdown', (e) => {
         downPos = { x: e.clientX, y: e.clientY };
-        if (state.mode === 'walk' && e.button === 0) {
+        if (state.mode === 'walk' && e.button === 0 && walkTouchPoints.size < 2) {
           walkState.looking = true;
           walkState.lastX = e.clientX;
           walkState.lastY = e.clientY;
@@ -2088,7 +2205,7 @@
         }
         if (state.mode === 'walk') {
           walkState.looking = false;
-          if (dist < tapTol && e.button === 0 && e.target === renderer.domElement) {
+          if (dist < tapTol && e.button === 0 && e.target === renderer.domElement && !walkPinchActive && Date.now() > walkSuppressTapUntil) {
             const pt = pickFloor(e.clientX, e.clientY);
             if (pt) {
               walkState.targetPos = new THREE.Vector3(pt.x, camera.position.y, pt.z);
@@ -2211,6 +2328,12 @@
           if (delta.lengthSq() > 0) {
             walkState.targetPos = null;
             camera.position.add(delta.normalize().multiplyScalar(3.4 * dt));
+          } else if (Math.abs(walkState.touchMoveX) + Math.abs(walkState.touchMoveY) > 0.08) {
+            walkState.targetPos = null;
+            const fwd = new THREE.Vector3(Math.sin(walkState.yaw), 0, -Math.cos(walkState.yaw));
+            const rgt = new THREE.Vector3(Math.cos(walkState.yaw), 0, Math.sin(walkState.yaw));
+            camera.position.addScaledVector(fwd, -walkState.touchMoveY * 3.4 * dt);
+            camera.position.addScaledVector(rgt, walkState.touchMoveX * 3.4 * dt);
           } else if (walkState.targetPos) {
             const toTarget = walkState.targetPos.clone().sub(camera.position);
             toTarget.y = 0;
