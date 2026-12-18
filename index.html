@@ -441,6 +441,7 @@
     <div class="card controls-card">
       <button id="btn-orbit" class="active" title="드래그 회전 · 우클릭 이동 · 휠 확대">3D 자유 시점</button>
       <button id="btn-walk" title="바닥 클릭 또는 WASD로 집 안을 걸어다닙니다">1인칭 클릭 이동</button>
+      <button id="btn-look-direction" class="active" aria-pressed="true" title="3D와 1인칭 모드의 위아래 드래그 방향을 전환합니다">시점 상하: 반전</button>
       <button id="btn-expand" class="warm active">침실 2 발코니 확장</button>
       <button id="btn-wallmode">벽 높이: 2.35m</button>
       <button id="btn-furn-panel" class="warm">가구 배치</button>
@@ -929,11 +930,51 @@
 
       const state = {
         expanded: true,
-        fullHeight: true,
+        wallHeight: 2.35,
         showCore: true,
         showLabels: true,
+        reverseLookDrag: true,
         mode: 'orbit' // 'orbit' | 'walk'
       };
+
+      // OrbitControls 0.147 applies rotateSpeed to both axes. During a reversed
+      // orbit drag, mirror only the horizontal coordinate and use a negative
+      // speed so horizontal orbit stays unchanged while vertical orbit flips.
+      let orbitDragPointerId = null;
+      let orbitDragAnchorX = 0;
+      const orbitDragInput = (event) => {
+        if (event.type === 'pointerdown') {
+          if (state.mode !== 'orbit' || !controls.enabled || furnState.dragging || furnState.placing) return;
+          if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+          orbitDragPointerId = event.pointerId;
+          orbitDragAnchorX = event.pointerType === 'touch' ? event.pageX : event.clientX;
+          controls.rotateSpeed = state.reverseLookDrag ? -1 : 1;
+          return;
+        }
+        if (event.pointerId !== orbitDragPointerId) return;
+        if (event.type === 'pointerup' || event.type === 'pointercancel') {
+          orbitDragPointerId = null;
+          controls.rotateSpeed = 1;
+          return;
+        }
+        if (state.mode !== 'orbit' || !controls.enabled || furnState.dragging || furnState.placing) return;
+        if (!state.reverseLookDrag) return;
+
+        const xKey = event.pointerType === 'touch' ? 'pageX' : 'clientX';
+        const realX = event[xKey];
+        const mirroredX = 2 * orbitDragAnchorX - realX;
+        try {
+          Object.defineProperty(event, xKey, { configurable: true, value: mirroredX });
+          queueMicrotask(() => { delete event[xKey]; });
+        } catch (_) {
+          // Leave pointer input untouched if the browser does not allow shadowing it.
+          controls.rotateSpeed = 1;
+        }
+      };
+      renderer.domElement.addEventListener('pointerdown', orbitDragInput, true);
+      renderer.domElement.addEventListener('pointermove', orbitDragInput, true);
+      renderer.domElement.addEventListener('pointerup', orbitDragInput, true);
+      renderer.domElement.addEventListener('pointercancel', orbitDragInput, true);
 
       const architectureGroup = new THREE.Group();
       const dynamicExpandGroup = new THREE.Group();
@@ -978,7 +1019,7 @@
       // Wall builder supporting openings along the segment
       // openings: [{ from, to, sill, top, kind: 'door'|'window'|'open', swing: 1|-1 }]
       function addWall(parent, x1, z1, x2, z2, opts = {}) {
-        const wallH = opts.height ?? (state.fullHeight ? 2.35 : 1.28);
+        const wallH = opts.height ?? state.wallHeight;
         const t = opts.thickness ?? 0.12;
         const openings = (opts.openings || []).slice().sort((a, b) => a.from - b.from);
         const dx = x2 - x1;
@@ -1248,7 +1289,7 @@
           openings: [{ from: 0.22, to: 2.05, sill: 0.15, top: 2.10, kind: 'window' }]
         });
         // Duct shaft in 침실3 발코니 corner
-        addBox(architectureGroup, 2.45, 1.05, 0.45, state.fullHeight ? 2.35 : 1.28, 1.4, wallMat, 0);
+        addBox(architectureGroup, 2.45, 1.05, 0.45, state.wallHeight, 1.4, wallMat, 0);
 
         // 침실3 <-> 주방/식당 (x = 2.7, z: 0.2 .. 5.1) + 주방측 수납/냉장고 돌출벽 (x: 2.7..3.4, z: 3.1..5.1)
         addWall(architectureGroup, 2.7, 0.20, 2.7, 5.1, {
@@ -1301,7 +1342,7 @@
         });
 
         // 다용도실 상단 설비 샤프트 & 침실2 발코니 경계
-        addBox(architectureGroup, 6.32, 0.35, 0.44, state.fullHeight ? 2.35 : 1.28, 0.68, wallMat, 0);
+        addBox(architectureGroup, 6.32, 0.35, 0.44, state.wallHeight, 0.68, wallMat, 0);
         addWall(architectureGroup, 5.7, 1.8, 6.55, 1.8, { thickness: 0.12 });
 
         // 침실2 <-> 욕실1 & 욕실2 (z = 4.8)
@@ -1364,9 +1405,9 @@
           addBox(coreGroup, -0.8, 2.55 - i * 0.26, 0.95, 0.14 + i * 0.12, 0.24, coreWallMat, 0, 0);
         }
         // Elevator shaft (ELEV x: -2.4..-0.3, z: 8.4..10.6)
-        addBox(coreGroup, -1.35, 9.5, 2.0, state.fullHeight ? 2.2 : 1.15, 2.1, coreWallMat, 0, 0);
+        if (state.wallHeight > 0) addBox(coreGroup, -1.35, 9.5, 2.0, (state.wallHeight === 2.35 ? 2.2 : 1.15), 2.1, coreWallMat, 0, 0);
         // Core outer contour walls
-        addBox(coreGroup, -2.55, 5.5, 0.10, state.fullHeight ? 2.1 : 1.1, 10.4, coreWallMat, 0, 0);
+        if (state.wallHeight > 0) addBox(coreGroup, -2.55, 5.5, 0.10, (state.wallHeight === 2.35 ? 2.1 : 1.1), 10.4, coreWallMat, 0, 0);
       }
 
       rebuildArchitecture();
@@ -1474,6 +1515,13 @@
       document.getElementById('btn-orbit').onclick = () => setMode('orbit');
       document.getElementById('btn-walk').onclick = () => setMode('walk');
 
+      document.getElementById('btn-look-direction').onclick = (e) => {
+        state.reverseLookDrag = !state.reverseLookDrag;
+        e.currentTarget.classList.toggle('active', state.reverseLookDrag);
+        e.currentTarget.setAttribute('aria-pressed', String(state.reverseLookDrag));
+        e.currentTarget.textContent = state.reverseLookDrag ? '시점 상하: 반전' : '시점 상하: 기본';
+      };
+
       document.getElementById('btn-expand').onclick = (e) => {
         state.expanded = !state.expanded;
         e.currentTarget.classList.toggle('active', state.expanded);
@@ -1482,9 +1530,9 @@
       };
 
       document.getElementById('btn-wallmode').onclick = (e) => {
-        state.fullHeight = !state.fullHeight;
-        e.currentTarget.textContent = state.fullHeight ? '벽 높이: 2.35m' : '벽 높이: 단면(1.28m)';
-        e.currentTarget.classList.toggle('active', !state.fullHeight);
+        state.wallHeight = state.wallHeight === 2.35 ? 1.28 : state.wallHeight === 1.28 ? 0 : 2.35;
+        e.currentTarget.textContent = state.wallHeight === 0 ? '벽 높이: 0m' : `벽 높이: ${state.wallHeight}m`;
+        e.currentTarget.classList.toggle('active', state.wallHeight !== 2.35);
         rebuildArchitecture();
       };
 
@@ -1969,7 +2017,7 @@
           walkState.lastX = e.clientX;
           walkState.lastY = e.clientY;
           walkState.yaw -= dx * 0.0042;
-          walkState.pitch = Math.max(-1.05, Math.min(0.85, walkState.pitch - dy * 0.0038));
+          walkState.pitch = Math.max(-1.05, Math.min(0.85, walkState.pitch + dy * 0.0038 * (state.reverseLookDrag ? 1 : -1)));
           return;
         }
         if (furnState.placing && furnState.ghostGroup) {
