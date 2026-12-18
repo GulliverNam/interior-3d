@@ -1206,9 +1206,9 @@
         addFloorSlab(architectureGroup, 1.1, 5.1, 4.6, 2.1, beigeSandMat, 0.02);
         addFloorSlab(architectureGroup, 2.7, 3.0, 3.0, 2.1, beigeSandMat, 0.02);
         addFloorSlab(architectureGroup, 2.7, 0.2, 3.0, 2.8, beigeSandMat, 0.02);
-        // Bedroom 3 & closet strip
+        // Bedroom 3 & entry shoe-cabinet strip
         addFloorSlab(architectureGroup, 0.0, 1.8, 2.7, 3.3, beigeSandMat, 0.02);
-        addFloorSlab(architectureGroup, 0.0, 5.1, 1.35, 0.6, beigeSandMat, 0.02);
+        addFloorSlab(architectureGroup, 0.0, 5.1, 1.35, 0.6, entryTileMat, 0.02);
         // Entryway (현관 타일)
         addFloorSlab(architectureGroup, -0.5, 5.7, 1.6, 1.5, entryTileMat, 0.02);
         // Bedroom 1 (안방)
@@ -1300,15 +1300,21 @@
         addWall(architectureGroup, 3.4, 3.1, 3.4, 5.1, { thickness: 0.10 });
         addWall(architectureGroup, 2.7, 4.1, 3.4, 4.1, { thickness: 0.10 });
         addWall(architectureGroup, 2.7, 5.1, 3.4, 5.1, { thickness: 0.10 });
-        // 침실3 bottom wall (z = 5.1): 현관 옆 붙박이 벽장 + 현관 바로옆방(침실 3) 방문!
+        // 침실3 bottom wall (z = 5.1): 현관 옆에는 벽장이 없고 침실 3 방문만 있음
         addWall(architectureGroup, 0.0, 5.1, 2.7, 5.1, {
           thickness: 0.10,
           openings: [
-            { from: 0.10, to: 1.25, sill: 0, top: 2.05, kind: 'closet' },
             { from: 1.48, to: 2.30, sill: 0, top: 2.05, kind: 'door', swing: 1 } // 현관 복도에서 침실 3 안쪽(-Z)으로 열림
           ]
         });
         addWall(architectureGroup, 1.35, 5.1, 1.35, 5.7, { thickness: 0.10 });
+
+        // Entry shoe cabinet, placed on the entry side of the bedroom wall.
+        addBox(architectureGroup, 0.68, 5.29, 1.20, 0.88, 0.34, 0xe7e4df, 0.02);
+        addBox(architectureGroup, 0.68, 5.29, 1.24, 0.055, 0.37, 0xd8d5d0, 0.90);
+        addBox(architectureGroup, 0.39, 5.466, 0.55, 0.78, 0.025, doorMat, 0.07);
+        addBox(architectureGroup, 0.97, 5.466, 0.55, 0.78, 0.025, doorMat, 0.07);
+        addBox(architectureGroup, 0.68, 5.484, 0.018, 0.10, 0.018, handleMat, 0.42);
 
         // 거실 <-> 거실 발코니 (z = 10.8)
         addWall(architectureGroup, 0.25, 10.8, 4.5, 10.8, {
@@ -1489,7 +1495,7 @@
             <div><span class="kbd">바닥 클릭</span> 클릭한 위치로 걸어서 이동</div>
             <div><span class="kbd">좌클릭 드래그</span> 고개 돌려 주변 둘러보기</div>
             <div><span class="kbd">W A S D / 화살표</span> 자유 걷기</div>
-            <div><span class="kbd">휠</span> 눈높이 미세 조절 (1.1m~2.1m)</div>
+            <div><span class="kbd">휠</span> 확대 / 축소</div>
           `;
         } else {
           btnWalk.classList.remove('active');
@@ -1497,6 +1503,8 @@
           wrap.classList.remove('walk-mode');
           controls.enabled = true;
           walkState.targetPos = null;
+          camera.fov = 46;
+          camera.updateProjectionMatrix();
           const look = new THREE.Vector3();
           camera.getWorldDirection(look);
           controls.target.copy(camera.position).add(look.multiplyScalar(4.0));
@@ -2105,7 +2113,8 @@
       renderer.domElement.addEventListener('wheel', (e) => {
         if (state.mode === 'walk') {
           e.preventDefault();
-          camera.position.y = Math.max(1.05, Math.min(2.2, camera.position.y + e.deltaY * 0.0012));
+          camera.fov = Math.max(30, Math.min(70, camera.fov + e.deltaY * 0.025));
+          camera.updateProjectionMatrix();
         }
       }, { passive: false });
 
