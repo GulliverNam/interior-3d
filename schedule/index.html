@@ -13,7 +13,7 @@
     @media(max-width:900px){main{margin:20px auto}.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:130px;padding:6px}.event{font-size:10px;padding:5px}.event strong{font-size:10.5px}.address{white-space:normal}}
     @media(max-width:600px){main{padding:0 10px 28px}.top{display:block}.address{display:inline-block;margin-top:10px}.top h1{font-size:24px}.cal-head{display:block;padding:14px}.legend{margin-top:8px;flex-wrap:wrap}.day{min-height:105px;padding:4px}.num{font-size:12px;margin-bottom:3px}.event{font-size:9px;line-height:1.25;padding:4px;margin:3px 0}.event strong{font-size:9.5px}.event small{font-size:9px}.side{grid-template-columns:1fr}.weekday{font-size:10px;padding:7px 2px}}
     @media print{body{background:#fff;font-size:11px}main{max-width:none;margin:0;padding:0}.layout{grid-template-columns:minmax(0,1fr) 260px;gap:12px}.calendar,.panel{box-shadow:none;border-radius:8px}.day{min-height:112px;padding:5px}.event{font-size:9px;padding:4px}.event strong{font-size:9.5px}.top{margin-bottom:12px}.top h1{font-size:24px}.panel{padding:12px}.bottom{margin-top:8px}}
-    .reservation-list{display:grid;gap:10px}.reservation-item{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb}.reservation-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px}.reservation-details{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 0;font-size:12px}.reservation-details dt{color:var(--muted)}.reservation-details dd{margin:0;font-weight:600}.reservation-item:first-child{touch-action:none}.phone-secret{position:fixed;z-index:100;display:none;padding:6px 9px;border:1px solid #b9c8bd;border-radius:7px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 4px 14px #26323826;pointer-events:none;white-space:nowrap}.phone-secret.revealed{display:block}
+    .reservation-list{display:grid;gap:10px}.reservation-item{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb}.reservation-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px}.reservation-details{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 0;font-size:12px}.reservation-details dt{color:var(--muted)}.reservation-details dd{margin:0;font-weight:600}.reservation-item:first-child{touch-action:none}.phone-secret{position:fixed;z-index:100;display:none;padding:6px 9px;border:1px solid #b9c8bd;border-radius:7px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 4px 14px #26323826;pointer-events:none;white-space:nowrap}.phone-secret.revealed{display:block}.tag.todo-tag{background:#fff3d6;color:#76500b;border:1px solid #e4c773}.todo-panel{margin-bottom:22px}.todo-list{list-style:none;padding:0!important;margin:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.todo-list li{margin:0!important}.todo-list label{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;cursor:pointer}.todo-list input{flex:0 0 auto;margin:3px 0 0;accent-color:#2c7a45}.todo-list input:checked+span{text-decoration:line-through;color:#87929a}.todo-note{font-size:11px!important;color:var(--muted)!important;margin-top:10px!important}
   </style>
 </head>
 <body>
@@ -21,16 +21,27 @@
   <header class="top">
     <div><div class="eyebrow">RENOVATION SCHEDULE</div><h1>인테리어 일정</h1><p class="sub">2027년 1월 · 공사 일정 및 업체 답변 반영</p></div>
   </header>
+  <section class="panel todo-panel"><h2>TODO</h2>
+    <ul class="todo-list">
+      <li><label><input type="checkbox" data-todo-id="cleaning-quote"><span>입주청소 견적 알아보고 예약하기 <small>(희망: 1월 26일 오전)</small></span></label></li>
+      <li><label><input type="checkbox" data-todo-id="door-lock"><span>도어락 시공 일정 확정하기 <small>(1월 13일 예정)</small></span></label></li>
+      <li><label><input type="checkbox" data-todo-id="video-phone"><span>비디오폰 시공 일정 확정하기 <small>(1월 13일 예정)</small></span></label></li>
+      <li><label><input type="checkbox" data-todo-id="sink-bowl"><span>싱크볼 설치 일정 확정하기 <small>(1월 14일 예정)</small></span></label></li>
+      <li><label><input type="checkbox" data-todo-id="wall-faucet-tioram"><span>벽수전·티오람 미니 주문하고 배송일 정하기 <small>(제품만 주문 · 시공 제외)</small></span></label></li>
+      <li><label><input type="checkbox" data-todo-id="arrival-times"><span>이사·가전 배송 도착 시간과 반입 일정 확인하기 <small>(1월 27일)</small></span></label></li>
+    </ul>
+    <p class="todo-note">체크 상태는 이 브라우저에 저장됩니다.</p>
+  </section>
   <div class="layout">
     <section class="calendar" aria-label="2027년 1월 달력">
       <div class="cal-head"><h2>2027년 1월</h2><div class="legend"><span><i class="dot work"></i>공사</span><span><i class="dot pay"></i>결제</span><span><i class="dot check"></i>확인·배송</span><span>✅ 예약 완료</span></div></div>
       <div class="grid">
         <div class="weekday">일</div><div class="weekday">월</div><div class="weekday">화</div><div class="weekday">수</div><div class="weekday">목</div><div class="weekday">금</div><div class="weekday">토</div>
         <div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day fri"><div class="num">1</div></div><div class="day sat"><div class="num">2</div></div>
-        <div class="day sun"><div class="num">3</div></div><div class="day"><div class="num">4</div></div><div class="day"><div class="num">5</div><div class="event pay"><strong>잔금날(사진 표기)</strong>싱크대 리폼 실측<br>부분 실측</div></div><div class="day"><div class="num">6</div><div class="event work"><strong>철거</strong>부분 철거 · 욕실 방수<br>가벽 · 내부 수장</div><div class="event check done"><strong>✅ 가스배관 철거</strong></div></div><div class="day"><div class="num">7</div><div class="event work"><strong>전기</strong>1차 배선</div><div class="event check"><strong>제품 배송만</strong>벽수전 · 티오람 미니<br>현장으로 이동</div></div><div class="day"><div class="num">8</div><div class="event work"><strong>전기</strong>2차 배선</div></div><div class="day sat"><div class="num">9</div></div>
-        <div class="day sun"><div class="num">10</div></div><div class="day"><div class="num">11</div><div class="event work"><strong>목공</strong>내부 목공 · 문틀<br>몰딩 · 걸레받이</div></div><div class="day"><div class="num">12</div><div class="event work"><strong>목공 / 유리 실측</strong>내부 목공 · 문틀<br>몰딩 · 걸레받이 · 유리 실측</div><div class="event pay"><strong>1차 중도금</strong>사진 표기</div></div><div class="day"><div class="num">13</div><div class="event work"><strong>타일</strong>욕실 1개소 · 현관</div><div class="event check"><strong>설치 완료</strong>도어락 · 인터폰</div><div class="event check"><strong>설치 완료</strong>아일랜드 식탁</div></div><div class="day"><div class="num">14</div><div class="event work"><strong>타일 / 싱크대 리폼</strong>욕실 1개소 · 현관</div><div class="event check"><strong>설치 완료</strong>싱크볼</div></div><div class="day"><div class="num">15</div><div class="event work"><strong>타일</strong>욕실 1개소 · 현관</div></div><div class="day sat"><div class="num">16</div><div class="event work"><strong>메지</strong>욕실 · 현관 전체</div></div>
+        <div class="day sun"><div class="num">3</div></div><div class="day"><div class="num">4</div></div><div class="day"><div class="num">5</div><div class="event pay"><strong>잔금날(사진 표기)</strong>싱크대 리폼 실측<br>부분 실측</div></div><div class="day"><div class="num">6</div><div class="event work"><strong>철거</strong>부분 철거 · 욕실 방수<br>가벽 · 내부 수장</div><div class="event check done"><strong>✅ 가스배관 철거</strong></div></div><div class="day"><div class="num">7</div><div class="event work"><strong>전기</strong>1차 배선</div><div class="event note"><strong>📝 벽수전 · 티오람 미니</strong>주문 및 배송일 미정</div></div><div class="day"><div class="num">8</div><div class="event work"><strong>전기</strong>2차 배선</div></div><div class="day sat"><div class="num">9</div></div>
+        <div class="day sun"><div class="num">10</div></div><div class="day"><div class="num">11</div><div class="event work"><strong>목공</strong>내부 목공 · 문틀<br>몰딩 · 걸레받이</div></div><div class="day"><div class="num">12</div><div class="event work"><strong>목공 / 유리 실측</strong>내부 목공 · 문틀<br>몰딩 · 걸레받이 · 유리 실측</div><div class="event pay"><strong>1차 중도금</strong>사진 표기</div></div><div class="day"><div class="num">13</div><div class="event work"><strong>타일</strong>욕실 1개소 · 현관</div><div class="event note"><strong>📝 도어락 · 비디오폰 시공 일정</strong>미확정</div><div class="event check done"><strong>✅ 주문 완료 · 아일랜드 식탁</strong>배송·설치 예정: 1/13</div></div><div class="day"><div class="num">14</div><div class="event work"><strong>타일 / 싱크대 리폼</strong>욕실 1개소 · 현관</div><div class="event note"><strong>📝 싱크볼 설치 일정</strong>미확정</div></div><div class="day"><div class="num">15</div><div class="event work"><strong>타일</strong>욕실 1개소 · 현관</div></div><div class="day sat"><div class="num">16</div><div class="event work"><strong>메지</strong>욕실 · 현관 전체</div></div>
         <div class="day sun"><div class="num">17</div></div><div class="day"><div class="num">18</div><div class="event work"><strong>도기 / 필름</strong>욕실 기구 세팅<br>현관 파티션 유리<br>필름 1차 밀착 작업</div></div><div class="day"><div class="num">19</div><div class="event work"><strong>필름</strong>필름 2차 시공</div><div class="event pay"><strong>중도금</strong>사진의 회차 재확인</div></div><div class="day"><div class="num">20</div><div class="event work"><strong>도배</strong>1차 초배</div></div><div class="day"><div class="num">21</div><div class="event work"><strong>도배</strong>2차 정배</div></div><div class="day"><div class="num">22</div><div class="event work"><strong>장판</strong>장판 시공</div></div><div class="day sat"><div class="num">23</div></div>
-        <div class="day sun"><div class="num">24</div></div><div class="day"><div class="num">25</div><div class="event work"><strong>조명 / 중문</strong>조명기구 세팅<br>중문 시공</div></div><div class="day"><div class="num">26</div><div class="event work"><strong>준공 청소 / 잔손 마감</strong></div><div class="event pay"><strong>잔금</strong>사진 표기</div><div class="event check done"><strong>✅ 예약 완료 · 입주청소</strong>1/26 오전 · 자체 섭외 업체</div></div><div class="day"><div class="num">27</div><div class="event check done"><strong>✅ 이사 · 가전 배송 확정</strong></div></div><div class="day"><div class="num">28</div></div><div class="day"><div class="num">29</div></div><div class="day sat"><div class="num">30</div></div>
+        <div class="day sun"><div class="num">24</div></div><div class="day"><div class="num">25</div><div class="event work"><strong>조명 / 중문</strong>조명기구 세팅<br>중문 시공</div></div><div class="day"><div class="num">26</div><div class="event work"><strong>준공 청소 / 잔손 마감</strong></div><div class="event pay"><strong>잔금</strong>사진 표기</div></div><div class="day"><div class="num">27</div><div class="event check done"><strong>✅ 이사 · 가전 배송 확정</strong></div></div><div class="day"><div class="num">28</div></div><div class="day"><div class="num">29</div></div><div class="day sat"><div class="num">30</div></div>
         <div class="day sun"><div class="num">31</div></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div>
       </div>
     </section>
@@ -38,21 +49,18 @@
       <section class="panel"><h2>예약 현황</h2>
         <div class="reservation-list">
           <article class="reservation-item"><div class="reservation-head"><span>가스배관 철거</span><span class="tag done-tag">✅ 예약 완료</span></div><dl class="reservation-details"><dt>일정</dt><dd>1월 6일</dd><dt>비용</dt><dd>7만 원</dd></dl><span class="phone-secret" id="vendor-phone" aria-hidden="true">010-5289-6791</span></article>
-          <article class="reservation-item"><div class="reservation-head"><span>입주청소</span><span class="tag done-tag">✅ 예약 완료</span></div><dl class="reservation-details"><dt>일정</dt><dd>1월 26일 오전</dd><dt>업체</dt><dd>자체 섭외</dd></dl></article>
+          <article class="reservation-item"><div class="reservation-head"><span>입주청소</span><span class="tag todo-tag">📝 견적 확인 필요</span></div><dl class="reservation-details"><dt>희망 일정</dt><dd>1월 26일 오전</dd><dt>다음 단계</dt><dd>별도 견적 알아보기</dd></dl></article>
+          <article class="reservation-item"><div class="reservation-head"><span>아일랜드 식탁</span><span class="tag done-tag">✅ 주문 완료</span></div><dl class="reservation-details"><dt>배송·설치</dt><dd>1월 13일 예정</dd></dl></article>
           <article class="reservation-item"><div class="reservation-head"><span>가전 배송</span><span class="tag done-tag">✅ 일정 확정</span></div><dl class="reservation-details"><dt>일정</dt><dd>1월 27일</dd><dt>총 비용</dt><dd>600만 원</dd><dt>결제</dt><dd>2개월 할부 · 1회 납부 · 1회 남음</dd></dl></article>
           <article class="reservation-item"><div class="reservation-head"><span>이사</span><span class="tag done-tag">✅ 일정 확정</span></div><dl class="reservation-details"><dt>일정</dt><dd>1월 27일</dd><dt>계약금</dt><dd>86만 원</dd><dt>입고비 · 1/5</dt><dd>115만 원</dd><dt>출고비</dt><dd>86만 원 + 7만 원 = 93만 원</dd><dt>총 비용</dt><dd>294만 원</dd></dl></article>
         </div>
       </section>
       <section class="panel"><h2>업체 답변 정리</h2>
-        <h3><span class="tag">1/7</span> 벽수전 · 티오람 미니</h3><ul><li>제품만 현장으로 배송</li><li>시공 없이 배송만 진행</li></ul>
-        <h3><span class="tag">1/13</span> 설치 완료</h3><ul><li>도어락·인터폰: 시공 완료 예정</li><li>아일랜드 식탁: 배송 및 설치 완료 예정</li></ul>
-        <h3><span class="tag">1/14</span> 싱크볼</h3><ul><li>시공 및 설치 완료 예정</li></ul>
-        <h3><span class="tag">1/26–27</span> 청소 · 입주</h3><ul><li>1/26 오전 준공청소·입주청소 예약 완료 (자체 섭외 업체)</li><li>이사 및 가전 배송 일정은 1/27로 확정</li></ul>
-        <p class="note">1/26 준공청소·잔손 마감 일정과 오전 입주청소가 겹칠 수 있어, 현장 공사 완료 시각과 청소 진행 순서를 업체와 맞춰 주세요.</p>
-      </section>
-      <section class="panel"><h2>추가 확인할 사항</h2>
-        <ul><li><b>가스배관</b> — 1/6 가스배관 철거 작업의 정확한 시간과 작업 순서를 확인해 주세요.</li><li><b>결제 일정</b> — 사진에 1/5 잔금날과 1/26 잔금이 모두 표기되어 있어 각각의 의미를 확인해 주세요. 1/12, 1/19 결제 항목 및 회차도 확인이 필요합니다.</li><li><b>이사·가전 배송</b> — 1/27로 확정</li></ul>
-        <p class="note">업체 답변으로 확정된 날짜와 완료 예정 항목을 반영했습니다. 2027년 1월 달력 기준입니다.</p>
+        <h3><span class="tag">미정</span> 벽수전 · 티오람 미니</h3><ul><li>주문 및 배송 일정 미정</li><li>제품만 주문, 시공 제외</li></ul>
+        <h3><span class="tag">1/13</span> 설치 예정</h3><ul><li>도어락·비디오폰: 시공 일정 미확정</li><li>아일랜드 식탁: 배송 및 설치 예정</li></ul>
+        <h3><span class="tag">1/14</span> 싱크볼</h3><ul><li>설치 일정 미확정</li></ul>
+        <h3><span class="tag">1/26–27</span> 청소 · 입주</h3><ul><li>입주청소는 별도 견적 확인 필요</li><li>이사 및 가전 배송 일정은 1/27로 확정</li></ul>
+        <p class="note">준공청소·잔손 마감과 입주청소 일정이 겹치지 않도록 현장 공사 완료 시각을 확인해 주세요.</p>
       </section>
     </aside>
   </div>
@@ -89,6 +97,25 @@
     };
     reservation.addEventListener('pointerup', hidePhone);
     reservation.addEventListener('pointercancel', hidePhone);
+  })();
+</script>
+<script>
+  (() => {
+    const storageKey = 'renovation_schedule_todos_v1';
+    const checkboxes = [...document.querySelectorAll('[data-todo-id]')];
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    } catch (_) {}
+    checkboxes.forEach((checkbox) => {
+      checkbox.checked = Boolean(saved[checkbox.dataset.todoId]);
+      checkbox.addEventListener('change', () => {
+        saved[checkbox.dataset.todoId] = checkbox.checked;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (_) {}
+      });
+    });
   })();
 </script>
 </body>
