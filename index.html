@@ -274,6 +274,26 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 5px;
+      max-height: 158px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .cat-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .cat-tabs button {
+      padding: 4px 7px;
+      font-size: 10.5px;
+      border-radius: 999px;
+      min-height: 0;
+    }
+    .cat-tabs button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
     .preset-grid button {
       padding: 6px 7px;
@@ -379,6 +399,124 @@
       line-height: 1.45;
       color: var(--muted);
     }
+    .photo-box {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 9px;
+      border: 1px dashed rgba(44, 82, 104, 0.30);
+      background: rgba(44, 82, 104, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .photo-box-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .photo-box-head button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+    .photo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .photo-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid rgba(30, 41, 50, 0.12);
+      flex-shrink: 0;
+    }
+    .photo-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .photo-mode-row {
+      display: flex;
+      gap: 4px;
+    }
+    .photo-mode-row button {
+      flex: 1;
+      padding: 3px 5px;
+      font-size: 10.5px;
+      border-radius: 6px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .slider-row label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--accent-warm);
+      cursor: pointer;
+    }
+    .slider-row span {
+      font-size: 10.5px;
+      color: var(--ink);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(44, 82, 104, 0.06);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .furn-status {
+      font-size: 10.5px;
+      color: #a63434;
+      margin-top: 4px;
+      min-height: 14px;
+      line-height: 1.3;
+    }
+    .furn-status.ok {
+      color: var(--accent);
+    }
+    .scale-btn-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .scale-btn-row button {
+      flex: 1;
+      padding: 4px 6px;
+      font-size: 10.5px;
+    }
 
     @media (max-width: 900px) {
       .topbar { flex-direction: column; align-items: stretch; gap: 7px; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; }
@@ -482,8 +620,34 @@
       <span>실측 가구 배치 (mm)</span>
       <button id="btn-furn-close" style="padding:3px 8px;font-size:11px;">닫기</button>
     </h2>
-    <div class="sec-label" style="margin-top:2px;">대표 가구 선택</div>
+    <div class="sec-label" style="margin-top:2px;">카테고리 · 기본 품목 (GLB 3D 모델)</div>
+    <div class="cat-tabs" id="furn-cats"></div>
     <div class="preset-grid" id="furn-presets"></div>
+
+    <div class="photo-box">
+      <div class="photo-box-head">
+        <input id="furn-glb-input" type="file" accept=".glb,.gltf" style="display:none;">
+        <button id="btn-upload-glb" type="button" class="warm" style="flex:1;">GLB 3D 모델 추가</button>
+      </div>
+      <div class="photo-box-head">
+        <input id="furn-photo-input" type="file" accept="image/*" style="display:none;">
+        <button id="btn-upload-photo" type="button">사진으로 가구 추가</button>
+        <button id="btn-clear-photo" type="button" style="flex:0 0 auto;display:none;" class="danger">제거</button>
+      </div>
+      <div class="photo-preview-row" id="photo-preview-row" style="display:none;">
+        <img id="photo-thumb" class="photo-thumb" alt="선택한 가구 사진 미리보기">
+        <div class="photo-meta">
+          <div class="photo-mode-row">
+            <button type="button" id="btn-photo-box" class="active">입체 박스</button>
+            <button type="button" id="btn-photo-panel">얇은 판넬</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="furn-lock-ratio" type="checkbox" checked style="width:auto;margin:0;accent-color:var(--accent);">
+            <span>가로·높이 사진 비율 고정</span>
+          </label>
+        </div>
+      </div>
+    </div>
 
     <div class="row-2">
       <div class="field">
@@ -500,11 +664,11 @@
     <div class="dim-grid">
       <div class="field">
         <label for="furn-w">가로 (W)</label>
-        <input id="furn-w" type="number" min="150" max="6000" step="10" value="2400">
+        <input id="furn-w" type="number" min="100" max="6000" step="10" value="2400">
       </div>
       <div class="field">
         <label for="furn-d">깊이 (D)</label>
-        <input id="furn-d" type="number" min="150" max="6000" step="10" value="950">
+        <input id="furn-d" type="number" min="20" max="6000" step="10" value="950">
       </div>
       <div class="field">
         <label for="furn-h">높이 (H)</label>
@@ -512,10 +676,37 @@
       </div>
     </div>
 
+    <div class="slider-row">
+      <label for="furn-w-range">가로</label>
+      <input id="furn-w-range" type="range" min="100" max="4500" step="10" value="2400">
+      <span id="furn-w-val">2400</span>
+    </div>
+    <div class="slider-row">
+      <label for="furn-d-range">깊이</label>
+      <input id="furn-d-range" type="range" min="20" max="3000" step="10" value="950">
+      <span id="furn-d-val">950</span>
+    </div>
+    <div class="slider-row">
+      <label for="furn-h-range">높이</label>
+      <input id="furn-h-range" type="range" min="100" max="2500" step="10" value="780">
+      <span id="furn-h-val">780</span>
+    </div>
+    <div class="scale-btn-row">
+      <button type="button" id="btn-scale-down">−10%</button>
+      <button type="button" id="btn-scale-up">+10%</button>
+      <button type="button" id="btn-scale-fit-ratio" style="display:none;">사진 비율 맞춤</button>
+    </div>
+
+    <label class="toggle-row" for="furn-wall-collision">
+      <span>벽 통과 방지</span>
+      <input id="furn-wall-collision" type="checkbox" checked>
+    </label>
+
     <div class="furn-actions">
       <button id="btn-place-mode" class="warm">바닥 클릭해 배치</button>
       <button id="btn-rot-90" title="단축키 R">90° 회전</button>
     </div>
+    <div class="furn-status" id="furn-status"></div>
 
     <div class="selected-box" id="selected-box" style="display:none;">
       <div class="selected-meta" id="selected-meta">선택됨: -</div>
@@ -533,8 +724,9 @@
     </div>
 
     <div class="furn-hint">
-      • <b>바닥 클릭해 배치</b>를 누른 뒤 원하는 방 바닥을 클릭하면 실측 크기로 놓입니다.<br>
-      • 놓인 가구를 클릭해 선택하고 <b>드래그로 이동</b>, <span class="kbd">R</span> 키로 90° 회전, 위 치수 입력으로 크기 수정이 가능합니다.
+      • <b>사진으로 가구 추가</b>로 원하는 사진을 올린 뒤 <b>바닥 클릭해 배치</b>를 눌러 놓을 수 있습니다.<br>
+      • 슬라이더·치수 입력·<b>−10%/+10%</b> 버튼으로 원하는 크기로 조절할 수 있습니다.<br>
+      • <b>벽 통과 방지</b>가 켜져 있으면 이동·회전·크기 조절 시 벽을 통과하지 않습니다. (<span class="kbd">R</span> 90° 회전)
     </div>
   </aside>
 
@@ -581,17 +773,22 @@
       const cdns = [
         {
           three: 'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',
-          orbit: 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js'
+          orbit: 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js',
+          gltf: 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js'
         },
         {
           three: 'https://unpkg.com/three@0.147.0/build/three.min.js',
-          orbit: 'https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js'
+          orbit: 'https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js',
+          gltf: 'https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js'
         }
       ];
       for (const cdn of cdns) {
         try {
           if (!window.THREE) await loadScript(cdn.three);
           if (!window.THREE || !window.THREE.OrbitControls) await loadScript(cdn.orbit);
+          if (window.THREE && !window.THREE.GLTFLoader) {
+            try { await loadScript(cdn.gltf); } catch (_) { console.warn('GLTFLoader unavailable'); }
+          }
           if (window.THREE && window.THREE.OrbitControls) return true;
         } catch (err) {
           console.warn(err.message);
@@ -1006,6 +1203,42 @@
       const dynamicExpandGroup = new THREE.Group();
       const coreGroup = new THREE.Group();
       const floorHitTargets = [];
+      const wallColliders = []; // { minX, maxX, minZ, maxZ } in houseRoot coordinates
+
+      function addWallColliderBox(cx, cz, width, depth) {
+        const halfW = width / 2;
+        const halfD = depth / 2;
+        wallColliders.push({
+          minX: cx - halfW,
+          maxX: cx + halfW,
+          minZ: cz - halfD,
+          maxZ: cz + halfD
+        });
+      }
+
+      function addWallSegmentCollider(x1, z1, x2, z2, s, e, thickness) {
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.01 || e - s <= 0.005) return;
+        const ux = dx / len;
+        const uz = dz / len;
+        const nx = -uz;
+        const nz = ux;
+        const ht = thickness / 2;
+        const sx = x1 + ux * s;
+        const sz = z1 + uz * s;
+        const ex = x1 + ux * e;
+        const ez = z1 + uz * e;
+        const xs = [sx + nx * ht, sx - nx * ht, ex + nx * ht, ex - nx * ht];
+        const zs = [sz + nz * ht, sz - nz * ht, ez + nz * ht, ez - nz * ht];
+        wallColliders.push({
+          minX: Math.min(...xs),
+          maxX: Math.max(...xs),
+          minZ: Math.min(...zs),
+          maxZ: Math.max(...zs)
+        });
+      }
 
       houseRoot.add(architectureGroup);
       houseRoot.add(dynamicExpandGroup);
@@ -1098,10 +1331,16 @@
           const to = Math.max(from, Math.min(len, op.to));
           if (from > cursor) {
             addPiece(cursor, from, 0, wallH, wallMat, true);
+            addWallSegmentCollider(x1, z1, x2, z2, cursor, from, t);
           }
 
           const sill = Math.min(op.sill ?? 0, wallH);
           const top = Math.min(op.top ?? 2.05, wallH);
+
+          // Windows and closets are treated as solid barriers for furniture; door openings remain passable
+          if (op.kind !== 'door' && op.kind !== 'open') {
+            addWallSegmentCollider(x1, z1, x2, z2, from, to, t);
+          }
 
           if (sill > 0.01) {
             addPiece(from, to, 0, sill, wallMat, false);
@@ -1187,6 +1426,7 @@
         }
         if (cursor < len) {
           addPiece(cursor, len, 0, wallH, wallMat, true);
+          addWallSegmentCollider(x1, z1, x2, z2, cursor, len, t);
         }
       }
 
@@ -1221,6 +1461,7 @@
         architectureGroup.clear();
         dynamicExpandGroup.clear();
         floorHitTargets.length = 0;
+        wallColliders.length = 0;
 
         // 1. Base structural concrete slab under the apartment
         addBox(architectureGroup, 4.5, 6.4, 9.2, 0.04, 12.6, 0xc8cfd5, -0.04, 0);
@@ -1316,6 +1557,7 @@
         });
         // Duct shaft in 침실3 발코니 corner
         addBox(architectureGroup, 2.45, 1.05, 0.45, state.wallHeight, 1.4, wallMat, 0);
+        addWallColliderBox(2.45, 1.05, 0.45, 1.4);
 
         // 침실3 <-> 주방/식당 (x = 2.7, z: 0.2 .. 5.1) + 주방측 수납/냉장고 돌출벽 (x: 2.7..3.4, z: 3.1..5.1)
         addWall(architectureGroup, 2.7, 0.20, 2.7, 5.1, {
@@ -1337,6 +1579,7 @@
 
         // Entry shoe cabinet, placed on the entry side of the bedroom wall.
         addBox(architectureGroup, 0.68, 5.29, 1.20, 0.88, 0.34, 0xe7e4df, 0.02);
+        addWallColliderBox(0.68, 5.29, 1.20, 0.34);
         addBox(architectureGroup, 0.68, 5.29, 1.24, 0.055, 0.37, 0xd8d5d0, 0.90);
         addBox(architectureGroup, 0.39, 5.466, 0.55, 0.78, 0.025, doorMat, 0.07);
         addBox(architectureGroup, 0.97, 5.466, 0.55, 0.78, 0.025, doorMat, 0.07);
@@ -1375,6 +1618,7 @@
 
         // 다용도실 상단 설비 샤프트 & 침실2 발코니 경계
         addBox(architectureGroup, 6.32, 0.35, 0.44, state.wallHeight, 0.68, wallMat, 0);
+        addWallColliderBox(6.32, 0.35, 0.44, 0.68);
         addWall(architectureGroup, 5.7, 1.8, 6.55, 1.8, { thickness: 0.12 });
 
         // 침실2 <-> 욕실1 & 욕실2 (z = 4.8)
@@ -1679,50 +1923,393 @@
         setTimeout(() => pin.remove(), 660);
       }
 
-      // === 실측 가구 배치 시스템 ===
+      // === 실측 가구 배치 시스템 (CC0 Kenney GLB 기본 팩 연동) ===
       const STORAGE_KEY = 'apartment_3d_furniture_v1';
+      const GLB_BASE_PATH = './models/';
+      const FURNITURE_CATEGORIES = [
+        { id: 'living', label: '거실' },
+        { id: 'bedroom', label: '침실' },
+        { id: 'kitchen', label: '주방·가전' },
+        { id: 'study', label: '서재' },
+        { id: 'bath', label: '욕실' },
+        { id: 'decor', label: '조명·소품' }
+      ];
       const FURNITURE_PRESETS = [
-        { kind: 'sofa', label: '소파', w: 2400, d: 950, h: 780, color: '#d8d0c5' },
-        { kind: 'bed_q', label: '침대(Q)', w: 1600, d: 2100, h: 950, color: '#e6e0d5' },
-        { kind: 'bed_s', label: '침대(SS)', w: 1150, d: 2050, h: 900, color: '#dce3e7' },
-        { kind: 'dining', label: '식탁', w: 1400, d: 800, h: 740, color: '#b48a60' },
-        { kind: 'island', label: '아일랜드', w: 1400, d: 700, h: 880, color: '#f2efe8' },
-        { kind: 'desk', label: '책상', w: 1400, d: 700, h: 740, color: '#b9926a' },
-        { kind: 'wardrobe', label: '옷장', w: 1800, d: 600, h: 2100, color: '#f2efe8' },
-        { kind: 'fridge', label: '냉장고', w: 910, d: 720, h: 1830, color: '#d4d9dd' },
-        { kind: 'tv', label: 'TV 거실장', w: 2000, d: 450, h: 520, color: '#9c7856' },
-        { kind: 'custom', label: '자유 박스', w: 1000, d: 500, h: 800, color: '#c8b8a4' }
+        // 거실
+        { cat: 'living', kind: 'togo_sofa', glb: 'togo-sofa.glb', label: '토고 소파 ★', w: 1740, d: 1020, h: 720, color: '#2b2b2b' },
+        { cat: 'living', kind: 'sofa', glb: 'loungeSofa.glb', label: '3인 소파', w: 2200, d: 900, h: 800, color: '#d8d0c5' },
+        { cat: 'living', kind: 'sofa_long', glb: 'loungeSofaLong.glb', label: '4인 롱 소파', w: 2700, d: 920, h: 800, color: '#d8d0c5' },
+        { cat: 'living', kind: 'sofa_corner', glb: 'loungeSofaCorner.glb', label: '카우치 L자 소파', w: 2800, d: 1800, h: 800, color: '#cfc7bc' },
+        { cat: 'living', kind: 'sofa_design', glb: 'loungeDesignSofa.glb', label: '디자인 소파', w: 2100, d: 880, h: 760, color: '#3b3d40' },
+        { cat: 'living', kind: 'armchair', glb: 'loungeChair.glb', label: '1인 안락의자', w: 850, d: 850, h: 800, color: '#d8d0c5' },
+        { cat: 'living', kind: 'armchair_relax', glb: 'loungeChairRelax.glb', label: '릴렉스 체어', w: 820, d: 950, h: 850, color: '#b9c2c9' },
+        { cat: 'living', kind: 'ottoman', glb: 'loungeSofaOttoman.glb', label: '오토만 스툴', w: 750, d: 600, h: 420, color: '#d8d0c5' },
+        { cat: 'living', kind: 'coffee_table', glb: 'tableCoffee.glb', label: '커피테이블', w: 1100, d: 600, h: 420, color: '#b48a60' },
+        { cat: 'living', kind: 'coffee_glass', glb: 'tableCoffeeGlass.glb', label: '유리 테이블', w: 1100, d: 600, h: 420, color: '#d4e2ea' },
+        { cat: 'living', kind: 'tv_console', glb: 'cabinetTelevisionDoors.glb', label: 'TV 거실장', w: 2000, d: 450, h: 520, color: '#9c7856' },
+        { cat: 'living', kind: 'tv_screen', glb: 'televisionModern.glb', label: '스탠드 TV', w: 1450, d: 240, h: 880, color: '#2b3137' },
+        { cat: 'living', kind: 'aircon', label: '스탠드 에어컨', w: 380, d: 360, h: 1880, color: '#f0efe9' },
+        // 침실
+        { cat: 'bedroom', kind: 'bed_q', glb: 'bedDouble.glb', label: '침대(Q)', w: 1600, d: 2100, h: 950, color: '#e6e0d5' },
+        { cat: 'bedroom', kind: 'bed_s', glb: 'bedSingle.glb', label: '침대(SS)', w: 1150, d: 2050, h: 900, color: '#dce3e7' },
+        { cat: 'bedroom', kind: 'bed_bunk', glb: 'bedBunk.glb', label: '이층 침대', w: 1100, d: 2050, h: 1750, color: '#c8b29b' },
+        { cat: 'bedroom', kind: 'nightstand', glb: 'cabinetBedDrawer.glb', label: '협탁', w: 480, d: 420, h: 520, color: '#b89470' },
+        { cat: 'bedroom', kind: 'drawers', glb: 'sideTableDrawers.glb', label: '서랍장', w: 900, d: 450, h: 820, color: '#d8c9b8' },
+        { cat: 'bedroom', kind: 'wardrobe_door', glb: 'bookcaseClosedDoors.glb', label: '양문 옷장', w: 1200, d: 550, h: 2050, color: '#efeae2' },
+        { cat: 'bedroom', kind: 'wardrobe', glb: 'bookcaseClosedWide.glb', label: '붙박이장', w: 1800, d: 600, h: 2100, color: '#f2efe8' },
+        { cat: 'bedroom', kind: 'coatrack', glb: 'coatRackStanding.glb', label: '스탠드 옷걸이', w: 480, d: 480, h: 1750, color: '#8f6c4f' },
+        // 주방·가전
+        { cat: 'kitchen', kind: 'dining', glb: 'table.glb', label: '사각 식탁', w: 1400, d: 800, h: 740, color: '#b48a60' },
+        { cat: 'kitchen', kind: 'dining_round', glb: 'tableRound.glb', label: '원형 식탁', w: 1100, d: 1100, h: 740, color: '#c49d74' },
+        { cat: 'kitchen', kind: 'chair_dining', glb: 'chairModernCushion.glb', label: '식탁 의자', w: 480, d: 500, h: 820, color: '#d8d0c5' },
+        { cat: 'kitchen', kind: 'island', glb: 'kitchenBar.glb', label: '아일랜드 식탁', w: 1400, d: 700, h: 880, color: '#f2efe8' },
+        { cat: 'kitchen', kind: 'stool', glb: 'stoolBar.glb', label: '바 스툴', w: 380, d: 380, h: 680, color: '#b48a60' },
+        { cat: 'kitchen', kind: 'fridge', glb: 'kitchenFridgeLarge.glb', label: '양문형 냉장고', w: 910, d: 720, h: 1830, color: '#d4d9dd' },
+        { cat: 'kitchen', kind: 'fridge_builtin', glb: 'kitchenFridgeBuiltIn.glb', label: '빌트인 냉장고', w: 650, d: 680, h: 1850, color: '#e6e8ea' },
+        { cat: 'kitchen', kind: 'kimchi_fridge', label: '김치냉장고', w: 700, d: 720, h: 1860, color: '#ded9d2' },
+        { cat: 'kitchen', kind: 'stove', glb: 'kitchenStoveElectric.glb', label: '인덕션·레인지', w: 700, d: 650, h: 880, color: '#d9dde0' },
+        { cat: 'kitchen', kind: 'sink', glb: 'kitchenSink.glb', label: '싱크대', w: 900, d: 620, h: 880, color: '#e4e7ea' },
+        { cat: 'kitchen', kind: 'microwave', glb: 'kitchenMicrowave.glb', label: '전자레인지', w: 520, d: 400, h: 320, color: '#cfd4d8' },
+        { cat: 'kitchen', kind: 'wash_tower', glb: 'washerDryerStacked.glb', label: '워시타워', w: 700, d: 770, h: 1890, color: '#e7e9ec' },
+        { cat: 'kitchen', kind: 'washer', glb: 'washer.glb', label: '드럼 세탁기', w: 650, d: 680, h: 850, color: '#e7e9ec' },
+        { cat: 'kitchen', kind: 'dryer', glb: 'dryer.glb', label: '건조기', w: 650, d: 680, h: 850, color: '#e7e9ec' },
+        // 서재
+        { cat: 'study', kind: 'desk', glb: 'desk.glb', label: '책상', w: 1400, d: 700, h: 740, color: '#b9926a' },
+        { cat: 'study', kind: 'desk_corner', glb: 'deskCorner.glb', label: '코너 책상', w: 1400, d: 1400, h: 740, color: '#b9926a' },
+        { cat: 'study', kind: 'chair_desk', glb: 'chairDesk.glb', label: '책상 의자', w: 620, d: 620, h: 1050, color: '#4f5a63' },
+        { cat: 'study', kind: 'bookcase', glb: 'bookcaseOpen.glb', label: '오픈 책장', w: 900, d: 350, h: 1850, color: '#c49d74' },
+        // 욕실
+        { cat: 'bath', kind: 'toilet', glb: 'toiletSquare.glb', label: '양변기', w: 420, d: 680, h: 760, color: '#f3f5f7' },
+        { cat: 'bath', kind: 'bath_sink', glb: 'bathroomSink.glb', label: '세면대', w: 620, d: 500, h: 840, color: '#f3f5f7' },
+        { cat: 'bath', kind: 'bathtub', glb: 'bathtub.glb', label: '욕조', w: 1600, d: 750, h: 580, color: '#f3f5f7' },
+        { cat: 'bath', kind: 'shower', glb: 'shower.glb', label: '샤워부스', w: 900, d: 900, h: 2050, color: '#d7e6ec' },
+        // 조명·소품
+        { cat: 'decor', kind: 'lamp_round_floor', glb: 'lampRoundFloor.glb', label: '플로어등(원형)', w: 420, d: 420, h: 1550, color: '#f2e8cf' },
+        { cat: 'decor', kind: 'lamp_square_floor', glb: 'lampSquareFloor.glb', label: '플로어등(사각)', w: 400, d: 400, h: 1550, color: '#f2e8cf' },
+        { cat: 'decor', kind: 'lamp_table', glb: 'lampRoundTable.glb', label: '단스탠드 조명', w: 280, d: 280, h: 480, color: '#f2e8cf' },
+        { cat: 'decor', kind: 'lamp_ceiling', glb: 'lampSquareCeiling.glb', label: '천장등', w: 500, d: 500, h: 160, color: '#f7f4eb' },
+        { cat: 'decor', kind: 'plant_large', glb: 'pottedPlant.glb', label: '대형 화분', w: 450, d: 450, h: 1150, color: '#5f8b5d' },
+        { cat: 'decor', kind: 'plant_small', glb: 'plantSmall2.glb', label: '소형 화분', w: 260, d: 260, h: 420, color: '#6b9a68' },
+        { cat: 'decor', kind: 'speaker', glb: 'speaker.glb', label: '스피커', w: 320, d: 300, h: 880, color: '#3b4147' },
+        { cat: 'decor', kind: 'trashcan', glb: 'trashcan.glb', label: '휴지통', w: 280, d: 280, h: 420, color: '#b7c0c7' },
+        { cat: 'decor', kind: 'custom', label: '자유 박스', w: 1000, d: 500, h: 800, color: '#c8b8a4' }
       ];
 
       const placedGroup = new THREE.Group();
       houseRoot.add(placedGroup);
 
+      const gltfLoader = (window.THREE && window.THREE.GLTFLoader) ? new THREE.GLTFLoader() : null;
+      const glbCache = new Map(); // filename -> { status: 'loading'|'ready'|'error', template: Group|null }
+
+      function loadGLBModel(filename) {
+        if (!filename) return null;
+        const entry = glbCache.get(filename);
+        if (entry) return entry.status === 'ready' ? entry.template : null;
+        if (!gltfLoader) {
+          glbCache.set(filename, { status: 'error', template: null });
+          return null;
+        }
+        glbCache.set(filename, { status: 'loading', template: null });
+        const url = /^(blob:|data:|https?:)/.test(filename) ? filename : (GLB_BASE_PATH + filename);
+        gltfLoader.load(
+          url,
+          (gltf) => {
+            const root = gltf.scene || gltf.scenes[0];
+            if (!root) {
+              glbCache.set(filename, { status: 'error', template: null });
+              return;
+            }
+            // Measure bounding box and normalize to unit (1,1,1) box sitting on y=0 centered on XZ
+            const box = new THREE.Box3().setFromObject(root);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+            const sx = size.x > 0.0001 ? 1 / size.x : 1;
+            const sy = size.y > 0.0001 ? 1 / size.y : 1;
+            const sz = size.z > 0.0001 ? 1 / size.z : 1;
+
+            const wrapper = new THREE.Group();
+            root.position.set(-center.x, -box.min.y, -center.z);
+            const inner = new THREE.Group();
+            inner.add(root);
+            inner.scale.set(sx, sy, sz);
+            wrapper.add(inner);
+
+            glbCache.set(filename, { status: 'ready', template: wrapper });
+            rebuildPlacedFurniture();
+            if (furnState.placing) rebuildGhost();
+          },
+          undefined,
+          (err) => {
+            console.warn('GLB load failed:', filename, err);
+            glbCache.set(filename, { status: 'error', template: null });
+            if (location.protocol === 'file:') {
+              showFurnStatus('파일 직접 열기(file://)에서는 GLB 모델이 차단됩니다. 로컬 서버(http://localhost:8000)로 열어 주세요.');
+            } else {
+              showFurnStatus(`GLB 로드 실패 (${filename}): ./models/ 폴더 경로 또는 배포 상태를 확인해 주세요.`);
+            }
+            rebuildPlacedFurniture();
+            if (furnState.placing) rebuildGhost();
+          }
+        );
+        return null;
+      }
+
       const furnState = {
+        activeCat: 'living',
         kind: 'sofa',
+        glb: 'loungeSofa.glb',
         placing: false,
         ghostRotDeg: 0,
         selectedId: null,
         items: [],
         dragging: null,
         ghostGroup: null,
+        wallCollision: true,
+        draftPhoto: null, // { dataUrl, aspect, mode: 'box'|'panel' }
+        photoTexCache: new Map(),
         selBox: new THREE.BoxHelper(new THREE.Object3D(), 0xb57745)
       };
       furnState.selBox.visible = false;
       scene.add(furnState.selBox);
 
       const furnPanelEl = document.getElementById('furn-panel');
+      const furnCatsEl = document.getElementById('furn-cats');
       const furnPresetsEl = document.getElementById('furn-presets');
       const furnNameEl = document.getElementById('furn-name');
       const furnColorEl = document.getElementById('furn-color');
       const furnWEl = document.getElementById('furn-w');
       const furnDEl = document.getElementById('furn-d');
       const furnHEl = document.getElementById('furn-h');
+      const furnWRangeEl = document.getElementById('furn-w-range');
+      const furnDRangeEl = document.getElementById('furn-d-range');
+      const furnHRangeEl = document.getElementById('furn-h-range');
+      const furnWValEl = document.getElementById('furn-w-val');
+      const furnDValEl = document.getElementById('furn-d-val');
+      const furnHValEl = document.getElementById('furn-h-val');
+      const btnScaleDown = document.getElementById('btn-scale-down');
+      const btnScaleUp = document.getElementById('btn-scale-up');
+      const btnScaleFitRatio = document.getElementById('btn-scale-fit-ratio');
+      const furnGlbInput = document.getElementById('furn-glb-input');
+      const btnUploadGlb = document.getElementById('btn-upload-glb');
+      const furnPhotoInput = document.getElementById('furn-photo-input');
+      const btnUploadPhoto = document.getElementById('btn-upload-photo');
+      const btnClearPhoto = document.getElementById('btn-clear-photo');
+      const photoPreviewRow = document.getElementById('photo-preview-row');
+      const photoThumb = document.getElementById('photo-thumb');
+      const btnPhotoBox = document.getElementById('btn-photo-box');
+      const btnPhotoPanel = document.getElementById('btn-photo-panel');
+      const furnLockRatioEl = document.getElementById('furn-lock-ratio');
+      const furnWallCollisionEl = document.getElementById('furn-wall-collision');
+      const furnStatusEl = document.getElementById('furn-status');
       const btnFurnPanel = document.getElementById('btn-furn-panel');
       const btnPlaceMode = document.getElementById('btn-place-mode');
       const selectedBoxEl = document.getElementById('selected-box');
       const selectedMetaEl = document.getElementById('selected-meta');
       const furnListEl = document.getElementById('furn-list');
       const furnClearRowEl = document.getElementById('furn-clear-row');
+
+      let statusTimer = null;
+      function showFurnStatus(msg, isOk = false) {
+        if (!furnStatusEl) return;
+        furnStatusEl.textContent = msg || '';
+        furnStatusEl.classList.toggle('ok', Boolean(isOk));
+        if (statusTimer) clearTimeout(statusTimer);
+        if (msg) {
+          statusTimer = setTimeout(() => {
+            furnStatusEl.textContent = '';
+          }, 2600);
+        }
+      }
+
+      function setSelBoxColor(hex) {
+        if (furnState.selBox && furnState.selBox.material && furnState.selBox.material.color) {
+          furnState.selBox.material.color.setHex(hex);
+        }
+      }
+
+      function getPhotoTexture(dataUrl) {
+        if (!dataUrl) return null;
+        if (furnState.photoTexCache.has(dataUrl)) {
+          return furnState.photoTexCache.get(dataUrl);
+        }
+        const img = new Image();
+        const tex = new THREE.Texture(img);
+        tex.encoding = THREE.sRGBEncoding;
+        img.onload = () => {
+          tex.needsUpdate = true;
+        };
+        img.src = dataUrl;
+        furnState.photoTexCache.set(dataUrl, tex);
+        return tex;
+      }
+
+      function compressPhotoFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('이미지 형식을 불러오지 못했습니다.'));
+            img.onload = () => {
+              const natW = img.naturalWidth || img.width || 1;
+              const natH = img.naturalHeight || img.height || 1;
+              const maxSide = 640;
+              const scale = Math.min(1, maxSide / Math.max(natW, natH));
+              const cw = Math.max(1, Math.round(natW * scale));
+              const ch = Math.max(1, Math.round(natH * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = cw;
+              canvas.height = ch;
+              const ctx = canvas.getContext('2d');
+              const keepAlpha = /png|webp|gif/i.test(file.type || '');
+              if (!keepAlpha) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, cw, ch);
+              }
+              ctx.drawImage(img, 0, 0, cw, ch);
+              const mime = keepAlpha ? 'image/png' : 'image/jpeg';
+              const dataUrl = keepAlpha
+                ? canvas.toDataURL('image/png')
+                : canvas.toDataURL('image/jpeg', 0.84);
+              resolve({ dataUrl, aspect: natW / natH });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // === 2D OBB vs AABB SAT Wall Collision ===
+      // Note: Three.js rotation.y = θ maps local (1,0) -> (cos θ, -sin θ) and (0,1) -> (sin θ, cos θ) in XZ plane
+      function obbAabbMTV(cx, cz, hw, hd, rad, box) {
+        const bcx = (box.minX + box.maxX) * 0.5;
+        const bcz = (box.minZ + box.maxZ) * 0.5;
+        const bhw = (box.maxX - box.minX) * 0.5;
+        const bhd = (box.maxZ - box.minZ) * 0.5;
+        const dx = cx - bcx;
+        const dz = cz - bcz;
+
+        const c = Math.cos(rad);
+        const s = Math.sin(rad);
+        const axes = [
+          [1, 0],
+          [0, 1],
+          [c, -s],
+          [s, c]
+        ];
+
+        let minOverlap = Infinity;
+        let mtvX = 0;
+        let mtvZ = 0;
+
+        for (let i = 0; i < 4; i++) {
+          const ax = axes[i][0];
+          const az = axes[i][1];
+          const dist = dx * ax + dz * az;
+          const rBox = bhw * Math.abs(ax) + bhd * Math.abs(az);
+          const rObb = hw * Math.abs(c * ax - s * az) + hd * Math.abs(s * ax + c * az);
+          const overlap = (rBox + rObb) - Math.abs(dist);
+          if (overlap <= 0) return null;
+          if (overlap < minOverlap) {
+            minOverlap = overlap;
+            const sign = dist < 0 ? -1 : 1;
+            mtvX = ax * overlap * sign;
+            mtvZ = az * overlap * sign;
+          }
+        }
+        return { x: mtvX, z: mtvZ, overlap: minOverlap };
+      }
+
+      function resolveWallCollision(x, z, spec) {
+        const out = { x, z, hit: false };
+        if (!furnState.wallCollision || wallColliders.length === 0) return out;
+        const hw = Math.max(0.05, (spec.w || 1000) / 2000);
+        const hd = Math.max(0.01, (spec.d || 500) / 2000);
+        const rad = THREE.MathUtils.degToRad(spec.rot || 0);
+        const pad = 0.002;
+
+        for (let iter = 0; iter < 6; iter++) {
+          let moved = false;
+          for (let i = 0; i < wallColliders.length; i++) {
+            const mtv = obbAabbMTV(out.x, out.z, hw + pad, hd + pad, rad, wallColliders[i]);
+            if (mtv && mtv.overlap > 0.0005) {
+              out.x += mtv.x;
+              out.z += mtv.z;
+              out.hit = true;
+              moved = true;
+            }
+          }
+          if (!moved) break;
+        }
+        return out;
+      }
+
+      function moveWithWallCollision(fromX, fromZ, toX, toZ, spec) {
+        if (!furnState.wallCollision) {
+          return { x: toX, z: toZ, hit: false };
+        }
+        const totalDist = Math.hypot(toX - fromX, toZ - fromZ);
+        const stepSize = 0.04; // 4cm sub-steps prevent tunneling through 10~16cm walls
+        const steps = Math.max(1, Math.ceil(totalDist / stepSize));
+        const dx = (toX - fromX) / steps;
+        const dz = (toZ - fromZ) / steps;
+        let cx = fromX;
+        let cz = fromZ;
+        let hitAny = false;
+        for (let i = 0; i < steps; i++) {
+          const res = resolveWallCollision(cx + dx, cz + dz, spec);
+          cx = res.x;
+          cz = res.z;
+          if (res.hit) hitAny = true;
+        }
+        return { x: cx, z: cz, hit: hitAny };
+      }
+
+      function syncDimSliders(w, d, h) {
+        const wc = Math.round(w);
+        const dc = Math.round(d);
+        const hc = Math.round(h);
+        if (furnWRangeEl) {
+          furnWRangeEl.value = Math.max(Number(furnWRangeEl.min), Math.min(Number(furnWRangeEl.max), wc));
+          furnWValEl.textContent = wc;
+        }
+        if (furnDRangeEl) {
+          furnDRangeEl.value = Math.max(Number(furnDRangeEl.min), Math.min(Number(furnDRangeEl.max), dc));
+          furnDValEl.textContent = dc;
+        }
+        if (furnHRangeEl) {
+          furnHRangeEl.value = Math.max(Number(furnHRangeEl.min), Math.min(Number(furnHRangeEl.max), hc));
+          furnHValEl.textContent = hc;
+        }
+      }
+
+      function getActivePhotoInfo() {
+        if (furnState.selectedId) {
+          const item = furnState.items.find((it) => it.id === furnState.selectedId);
+          if (item && item.photoData) {
+            return { dataUrl: item.photoData, aspect: item.photoAspect || 1, mode: item.photoMode || 'box' };
+          }
+          return null;
+        }
+        return furnState.draftPhoto;
+      }
+
+      function syncPhotoUI() {
+        const info = getActivePhotoInfo();
+        const hasPhoto = Boolean(info && info.dataUrl);
+        photoPreviewRow.style.display = hasPhoto ? 'flex' : 'none';
+        btnClearPhoto.style.display = hasPhoto ? 'inline-block' : 'none';
+        btnScaleFitRatio.style.display = hasPhoto ? 'inline-block' : 'none';
+        btnUploadPhoto.textContent = hasPhoto ? '사진 교체' : '사진으로 가구 추가';
+        if (hasPhoto) {
+          photoThumb.src = info.dataUrl;
+          const mode = info.mode || 'box';
+          btnPhotoBox.classList.toggle('active', mode === 'box');
+          btnPhotoPanel.classList.toggle('active', mode === 'panel');
+        }
+      }
 
       function clampDim(val, min, max, fallback) {
         const n = Number(val);
@@ -1739,8 +2326,8 @@
 
       function createFurnitureMesh(item, isGhost = false) {
         const g = new THREE.Group();
-        const w = Math.max(0.15, item.w / 1000);
-        const d = Math.max(0.15, item.d / 1000);
+        const w = Math.max(0.10, item.w / 1000);
+        const d = Math.max(0.02, item.d / 1000);
         const h = Math.max(0.10, item.h / 1000);
 
         const mkMat = (col, extra = {}) => new THREE.MeshStandardMaterial({
@@ -1766,7 +2353,103 @@
           g.add(m);
         };
 
-        if (item.kind === 'sofa') {
+        let renderedGlb = false;
+        if (!item.photoData && item.glb) {
+          const tpl = loadGLBModel(item.glb);
+          if (tpl) {
+            const clone = tpl.clone(true);
+            clone.scale.set(w, h, d);
+            clone.traverse((child) => {
+              if (child.isMesh) {
+                child.userData.furnId = item.id || null;
+                if (isGhost && child.material) {
+                  const gm = Array.isArray(child.material)
+                    ? child.material.map((m) => {
+                      const c = m.clone();
+                      c.transparent = true;
+                      c.opacity = 0.55;
+                      c.depthWrite = false;
+                      return c;
+                    })
+                    : (() => {
+                      const c = child.material.clone();
+                      c.transparent = true;
+                      c.opacity = 0.55;
+                      c.depthWrite = false;
+                      return c;
+                    })();
+                  child.material = gm;
+                }
+              }
+            });
+            g.add(clone);
+            renderedGlb = true;
+          }
+        }
+
+        if (renderedGlb) {
+          // GLB mesh already added above
+        } else if (item.photoData) {
+          const tex = getPhotoTexture(item.photoData);
+          const photoMode = item.photoMode || 'box';
+          const photoMat = new THREE.MeshStandardMaterial({
+            map: tex,
+            color: 0xffffff,
+            roughness: 0.78,
+            metalness: 0.0,
+            transparent: isGhost || photoMode === 'panel',
+            opacity: isGhost ? 0.62 : 1,
+            alphaTest: photoMode === 'panel' ? 0.08 : 0,
+            depthWrite: !isGhost
+          });
+
+          if (photoMode === 'panel') {
+            const panelD = Math.max(0.015, Math.min(d, 0.08));
+            const sideMat = new THREE.MeshStandardMaterial({
+              color: item.color || '#e8e2d8',
+              roughness: 0.75,
+              transparent: true,
+              opacity: isGhost ? 0.18 : 0.0,
+              depthWrite: false
+            });
+            const mats = [sideMat, sideMat, sideMat, sideMat, photoMat, photoMat];
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, panelD), mats);
+            mesh.position.set(0, h / 2, 0);
+            mesh.userData.furnId = item.id || null;
+            g.add(mesh);
+
+            // Subtle base stand bar so thin panel is grounded & easy to click
+            const baseH = 0.016;
+            const baseBar = new THREE.Mesh(
+              new THREE.BoxGeometry(Math.max(0.18, w * 0.6), baseH, Math.max(0.08, panelD + 0.04)),
+              mkMat(shadeHex(item.color, -25), { opacity: isGhost ? 0.45 : 0.75, transparent: true })
+            );
+            baseBar.position.set(0, baseH / 2, 0);
+            baseBar.userData.furnId = item.id || null;
+            g.add(baseBar);
+          } else {
+            const sideMat = mkMat(item.color);
+            const topMat = mkMat(shadeHex(item.color, 12));
+            const mats = [sideMat, sideMat, topMat, sideMat, photoMat, photoMat];
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
+            mesh.position.set(0, h / 2, 0);
+            mesh.userData.furnId = item.id || null;
+            g.add(mesh);
+          }
+        } else if (item.kind === 'aircon') {
+          // 스탠드 에어컨 (타워형)
+          part(w * 0.92, h * 0.97, d * 0.92, 0, 0, 0, mainMat);
+          part(w, h * 0.03, d, 0, 0, 0, darkMat);
+          const ventMat = mkMat(0x3a434c, { roughness: 0.4 });
+          part(w * 0.42, h * 0.44, 0.025, 0, h * 0.46, d * 0.46, ventMat);
+          part(w * 0.22, 0.04, 0.025, 0, h * 0.35, d * 0.46, mkMat(0x9fb8c7));
+        } else if (item.kind === 'kimchi_fridge') {
+          // 김치냉장고 (상단 도어 + 하단 2단 서랍)
+          part(w, h, d, 0, 0, 0, mainMat);
+          part(0.012, h * 0.48, 0.016, 0, h * 0.50, d / 2 + 0.004, darkMat);
+          part(w * 0.96, 0.014, 0.016, 0, h * 0.49, d / 2 + 0.004, darkMat);
+          part(w * 0.96, 0.014, 0.016, 0, h * 0.25, d / 2 + 0.004, darkMat);
+        } else if (item.kind === 'sofa') {
           const armW = Math.min(0.18, w * 0.12);
           const backD = Math.min(0.22, d * 0.26);
           const seatH = Math.min(0.42, h * 0.55);
@@ -1838,6 +2521,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(furnState.items));
         } catch (err) {
           console.warn('localStorage save failed', err);
+          showFurnStatus('저장 용량이 초과되어 사진 일부는 현재 화면에서만 유지됩니다.');
         }
       }
 
@@ -1846,7 +2530,15 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) furnState.items = parsed;
+          if (Array.isArray(parsed)) {
+            furnState.items = parsed.map((it) => {
+              if (!it.photoData && !it.glb) {
+                const match = FURNITURE_PRESETS.find((p) => p.kind === it.kind && p.glb);
+                if (match) return { ...it, glb: match.glb };
+              }
+              return it;
+            });
+          }
         } catch (err) {
           console.warn('localStorage load failed', err);
         }
@@ -1906,15 +2598,26 @@
         const item = furnState.items.find((it) => it.id === id);
         if (item) {
           furnState.kind = item.kind;
+          furnState.glb = item.glb || null;
           furnNameEl.value = item.name;
           furnWEl.value = item.w;
           furnDEl.value = item.d;
           furnHEl.value = item.h;
           furnColorEl.value = item.color;
-          document.querySelectorAll('#furn-presets button').forEach((b) => {
-            b.classList.toggle('active', b.dataset.kind === item.kind);
-          });
+          syncDimSliders(item.w, item.d, item.h);
+          const matchedPreset = FURNITURE_PRESETS.find((p) => p.kind === item.kind);
+          if (matchedPreset && matchedPreset.cat && matchedPreset.cat !== furnState.activeCat) {
+            furnState.activeCat = matchedPreset.cat;
+            renderCategoryTabs();
+            renderPresetGrid();
+          } else {
+            document.querySelectorAll('#furn-presets button').forEach((b) => {
+              b.classList.toggle('active', b.dataset.kind === item.kind);
+            });
+          }
         }
+        setSelBoxColor(0xb57745);
+        syncPhotoUI();
         updateSelectionBox();
         renderFurnitureList();
       }
@@ -1927,14 +2630,18 @@
         if (!furnState.placing) return;
         const spec = {
           kind: furnState.kind,
+          glb: furnState.draftPhoto ? null : furnState.glb,
           name: furnNameEl.value.trim() || '가구',
-          w: clampDim(furnWEl.value, 150, 6000, 1000),
-          d: clampDim(furnDEl.value, 150, 6000, 500),
+          w: clampDim(furnWEl.value, 100, 6000, 1000),
+          d: clampDim(furnDEl.value, 20, 6000, 500),
           h: clampDim(furnHEl.value, 100, 2600, 800),
           color: furnColorEl.value || '#d8d0c5',
           x: 2.25,
           z: 8.8,
-          rot: furnState.ghostRotDeg
+          rot: furnState.ghostRotDeg,
+          photoData: furnState.draftPhoto ? furnState.draftPhoto.dataUrl : null,
+          photoAspect: furnState.draftPhoto ? furnState.draftPhoto.aspect : 1,
+          photoMode: furnState.draftPhoto ? furnState.draftPhoto.mode : 'box'
         };
         furnState.ghostGroup = createFurnitureMesh(spec, true);
         furnState.ghostGroup.visible = false;
@@ -1956,33 +2663,77 @@
 
       function applyPreset(p) {
         furnState.kind = p.kind;
+        furnState.glb = p.glb || null;
+        furnState.draftPhoto = null;
         furnNameEl.value = p.label;
         furnWEl.value = p.w;
         furnDEl.value = p.d;
         furnHEl.value = p.h;
         furnColorEl.value = p.color;
+        syncDimSliders(p.w, p.d, p.h);
+        syncPhotoUI();
         document.querySelectorAll('#furn-presets button').forEach((b) => {
           b.classList.toggle('active', b.dataset.kind === p.kind);
         });
+        if (p.glb) loadGLBModel(p.glb);
         if (furnState.placing) rebuildGhost();
       }
 
-      // Build preset buttons
-      FURNITURE_PRESETS.forEach((p) => {
-        const b = document.createElement('button');
-        b.dataset.kind = p.kind;
-        b.textContent = p.label;
-        if (p.kind === furnState.kind) b.classList.add('active');
-        b.onclick = () => {
-          furnState.selectedId = null;
-          updateSelectionBox();
-          renderFurnitureList();
-          applyPreset(p);
-        };
-        furnPresetsEl.appendChild(b);
-      });
+      function renderCategoryTabs() {
+        if (!furnCatsEl) return;
+        furnCatsEl.innerHTML = '';
+        FURNITURE_CATEGORIES.forEach((cat) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = cat.label;
+          if (cat.id === furnState.activeCat) b.classList.add('active');
+          b.onclick = () => {
+            furnState.activeCat = cat.id;
+            renderCategoryTabs();
+            renderPresetGrid();
+          };
+          furnCatsEl.appendChild(b);
+        });
+      }
 
-      function onDimOrStyleEdit() {
+      function renderPresetGrid() {
+        furnPresetsEl.innerHTML = '';
+        FURNITURE_PRESETS.filter((p) => p.cat === furnState.activeCat).forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.kind = p.kind;
+          b.textContent = p.label;
+          if (p.kind === furnState.kind) b.classList.add('active');
+          b.onclick = () => {
+            furnState.selectedId = null;
+            updateSelectionBox();
+            renderFurnitureList();
+            applyPreset(p);
+          };
+          furnPresetsEl.appendChild(b);
+        });
+      }
+
+      renderCategoryTabs();
+      renderPresetGrid();
+
+      function onDimOrStyleEdit(changedAxis = null) {
+        const photoInfo = getActivePhotoInfo();
+        const lockRatio = Boolean(photoInfo && furnLockRatioEl.checked && photoInfo.aspect > 0);
+
+        let w = clampDim(furnWEl.value, 100, 6000, 1000);
+        let d = clampDim(furnDEl.value, 20, 6000, 500);
+        let h = clampDim(furnHEl.value, 100, 2600, 800);
+
+        if (lockRatio && changedAxis === 'w') {
+          h = clampDim(w / photoInfo.aspect, 100, 2600, h);
+          furnHEl.value = h;
+        } else if (lockRatio && changedAxis === 'h') {
+          w = clampDim(h * photoInfo.aspect, 100, 6000, w);
+          furnWEl.value = w;
+        }
+        syncDimSliders(w, d, h);
+
         if (furnState.placing) {
           rebuildGhost();
           return;
@@ -1991,15 +2742,246 @@
         const item = furnState.items.find((it) => it.id === furnState.selectedId);
         if (!item) return;
         item.name = furnNameEl.value.trim() || item.name;
-        item.w = clampDim(furnWEl.value, 150, 6000, item.w);
-        item.d = clampDim(furnDEl.value, 150, 6000, item.d);
-        item.h = clampDim(furnHEl.value, 100, 2600, item.h);
+        item.w = w;
+        item.d = d;
+        item.h = h;
         item.color = furnColorEl.value || item.color;
+        const res = resolveWallCollision(item.x, item.z, item);
+        item.x = res.x;
+        item.z = res.z;
+        if (res.hit) {
+          setSelBoxColor(0xc94040);
+          showFurnStatus('벽에 닿아 위치가 자동 조정되었습니다.');
+        } else {
+          setSelBoxColor(0xb57745);
+        }
         rebuildPlacedFurniture();
       }
 
-      [furnNameEl, furnWEl, furnDEl, furnHEl, furnColorEl].forEach((el) => {
-        el.addEventListener('input', onDimOrStyleEdit);
+      furnNameEl.addEventListener('input', () => onDimOrStyleEdit(null));
+      furnColorEl.addEventListener('input', () => onDimOrStyleEdit(null));
+      furnWEl.addEventListener('input', () => onDimOrStyleEdit('w'));
+      furnDEl.addEventListener('input', () => onDimOrStyleEdit('d'));
+      furnHEl.addEventListener('input', () => onDimOrStyleEdit('h'));
+
+      furnWRangeEl.addEventListener('input', () => {
+        furnWEl.value = furnWRangeEl.value;
+        onDimOrStyleEdit('w');
+      });
+      furnDRangeEl.addEventListener('input', () => {
+        furnDEl.value = furnDRangeEl.value;
+        onDimOrStyleEdit('d');
+      });
+      furnHRangeEl.addEventListener('input', () => {
+        furnHEl.value = furnHRangeEl.value;
+        onDimOrStyleEdit('h');
+      });
+
+      function scaleActiveBy(factor) {
+        const w = clampDim(Number(furnWEl.value) * factor, 100, 6000, 1000);
+        const h = clampDim(Number(furnHEl.value) * factor, 100, 2600, 800);
+        const photoInfo = getActivePhotoInfo();
+        const isPanel = photoInfo && photoInfo.mode === 'panel';
+        const d = isPanel
+          ? clampDim(Number(furnDEl.value), 20, 6000, 40)
+          : clampDim(Number(furnDEl.value) * factor, 20, 6000, 500);
+        furnWEl.value = w;
+        furnDEl.value = d;
+        furnHEl.value = h;
+        onDimOrStyleEdit(null);
+      }
+
+      btnScaleDown.onclick = () => scaleActiveBy(0.9);
+      btnScaleUp.onclick = () => scaleActiveBy(1.1);
+      btnScaleFitRatio.onclick = () => {
+        const info = getActivePhotoInfo();
+        if (!info || !info.aspect) return;
+        const w = clampDim(furnWEl.value, 100, 6000, 1000);
+        furnHEl.value = clampDim(w / info.aspect, 100, 2600, 1000);
+        onDimOrStyleEdit(null);
+      };
+
+      // Direct local GLB / GLTF upload (works with Hugging Face TRELLIS / Hunyuan3D exports)
+      if (btnUploadGlb && furnGlbInput) {
+        btnUploadGlb.onclick = () => furnGlbInput.click();
+        furnGlbInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!gltfLoader) {
+            showFurnStatus('GLTFLoader를 불러오지 못해 GLB 파일을 열 수 없습니다.');
+            furnGlbInput.value = '';
+            return;
+          }
+          const baseName = (file.name || '내 3D 가구').replace(/\.(glb|gltf)$/i, '').slice(0, 20) || '내 3D 가구';
+          const blobUrl = URL.createObjectURL(file);
+          const customKey = 'local_' + Date.now() + '_' + file.name;
+          glbCache.set(customKey, { status: 'loading', template: null });
+          showFurnStatus(`"${baseName}" GLB 모델 불러오는 중...`, true);
+
+          gltfLoader.load(
+            blobUrl,
+            (gltf) => {
+              URL.revokeObjectURL(blobUrl);
+              const root = gltf.scene || gltf.scenes[0];
+              if (!root) {
+                glbCache.set(customKey, { status: 'error', template: null });
+                showFurnStatus('GLB 안에 3D 메쉬가 없습니다.');
+                return;
+              }
+              const box = new THREE.Box3().setFromObject(root);
+              const size = new THREE.Vector3();
+              const center = new THREE.Vector3();
+              box.getSize(size);
+              box.getCenter(center);
+              const sx = size.x > 0.0001 ? 1 / size.x : 1;
+              const sy = size.y > 0.0001 ? 1 / size.y : 1;
+              const sz = size.z > 0.0001 ? 1 / size.z : 1;
+
+              const wrapper = new THREE.Group();
+              root.position.set(-center.x, -box.min.y, -center.z);
+              const inner = new THREE.Group();
+              inner.add(root);
+              inner.scale.set(sx, sy, sz);
+              wrapper.add(inner);
+
+              glbCache.set(customKey, { status: 'ready', template: wrapper });
+
+              // Estimate natural real-world size (longest horizontal side -> 1600mm default)
+              const longestHoriz = Math.max(size.x, size.z, 0.001);
+              const scaleToMm = 1600 / longestHoriz;
+              const w = clampDim(size.x * scaleToMm, 150, 4000, 1600);
+              const d = clampDim(size.z * scaleToMm, 150, 4000, 900);
+              const h = clampDim(size.y * scaleToMm, 150, 2600, 800);
+
+              furnState.selectedId = null;
+              furnState.draftPhoto = null;
+              furnState.kind = 'glb_custom';
+              furnState.glb = customKey;
+              furnNameEl.value = baseName;
+              furnWEl.value = w;
+              furnDEl.value = d;
+              furnHEl.value = h;
+              syncDimSliders(w, d, h);
+              syncPhotoUI();
+              setPlacingMode(true);
+              showFurnStatus(`"${baseName}" 로드 완료! 바닥을 클릭해 배치하세요.`, true);
+            },
+            undefined,
+            (err) => {
+              URL.revokeObjectURL(blobUrl);
+              console.warn('Local GLB load failed:', err);
+              glbCache.set(customKey, { status: 'error', template: null });
+              showFurnStatus('GLB 파일을 읽지 못했습니다. 유효한 glTF 2.0 파일인지 확인해 주세요.');
+            }
+          );
+          furnGlbInput.value = '';
+        });
+      }
+
+      // Photo upload & mode handlers
+      btnUploadPhoto.onclick = () => furnPhotoInput.click();
+      furnPhotoInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const { dataUrl, aspect } = await compressPhotoFile(file);
+          const baseName = (file.name || '사진 가구').replace(/\.[^.]+$/, '').slice(0, 18) || '사진 가구';
+          const defaultH = aspect >= 1 ? clampDim(1200 / aspect, 300, 2200, 900) : 1200;
+          const defaultW = clampDim(defaultH * aspect, 200, 3200, 1000);
+          const selected = furnState.selectedId
+            ? furnState.items.find((it) => it.id === furnState.selectedId)
+            : null;
+
+          if (selected) {
+            selected.photoData = dataUrl;
+            selected.photoAspect = aspect;
+            selected.photoMode = selected.photoMode || 'box';
+            if (furnLockRatioEl.checked) {
+              selected.h = clampDim(selected.w / aspect, 100, 2600, selected.h);
+              furnHEl.value = selected.h;
+            }
+            syncDimSliders(selected.w, selected.d, selected.h);
+            syncPhotoUI();
+            rebuildPlacedFurniture();
+            showFurnStatus('선택한 가구의 사진을 교체했습니다.', true);
+          } else {
+            furnState.kind = 'photo';
+            furnState.draftPhoto = { dataUrl, aspect, mode: 'box' };
+            furnNameEl.value = baseName;
+            furnWEl.value = defaultW;
+            furnDEl.value = 450;
+            furnHEl.value = defaultH;
+            syncDimSliders(defaultW, 450, defaultH);
+            document.querySelectorAll('#furn-presets button').forEach((b) => b.classList.remove('active'));
+            syncPhotoUI();
+            setPlacingMode(true);
+            showFurnStatus('바닥을 클릭해 사진 가구를 배치하세요.', true);
+          }
+        } catch (err) {
+          showFurnStatus(err.message || '사진을 불러오지 못했습니다.');
+        } finally {
+          furnPhotoInput.value = '';
+        }
+      });
+
+      function setActivePhotoMode(mode) {
+        const selected = furnState.selectedId
+          ? furnState.items.find((it) => it.id === furnState.selectedId)
+          : null;
+        if (selected && selected.photoData) {
+          selected.photoMode = mode;
+          if (mode === 'panel' && selected.d > 100) {
+            selected.d = 40;
+            furnDEl.value = 40;
+            syncDimSliders(selected.w, selected.d, selected.h);
+          } else if (mode === 'box' && selected.d < 150) {
+            selected.d = 450;
+            furnDEl.value = 450;
+            syncDimSliders(selected.w, selected.d, selected.h);
+          }
+          syncPhotoUI();
+          rebuildPlacedFurniture();
+        } else if (furnState.draftPhoto) {
+          furnState.draftPhoto.mode = mode;
+          if (mode === 'panel' && Number(furnDEl.value) > 100) {
+            furnDEl.value = 40;
+          } else if (mode === 'box' && Number(furnDEl.value) < 150) {
+            furnDEl.value = 450;
+          }
+          syncDimSliders(furnWEl.value, furnDEl.value, furnHEl.value);
+          syncPhotoUI();
+          if (furnState.placing) rebuildGhost();
+        }
+      }
+
+      btnPhotoBox.onclick = () => setActivePhotoMode('box');
+      btnPhotoPanel.onclick = () => setActivePhotoMode('panel');
+
+      btnClearPhoto.onclick = () => {
+        const selected = furnState.selectedId
+          ? furnState.items.find((it) => it.id === furnState.selectedId)
+          : null;
+        if (selected && selected.photoData) {
+          delete selected.photoData;
+          delete selected.photoAspect;
+          delete selected.photoMode;
+          selected.kind = 'custom';
+          syncPhotoUI();
+          rebuildPlacedFurniture();
+        } else {
+          furnState.draftPhoto = null;
+          if (furnState.kind === 'photo') furnState.kind = 'custom';
+          syncPhotoUI();
+          if (furnState.placing) rebuildGhost();
+        }
+      };
+
+      furnWallCollisionEl.addEventListener('change', () => {
+        furnState.wallCollision = furnWallCollisionEl.checked;
+        showFurnStatus(
+          furnState.wallCollision ? '벽 통과 방지가 켜졌습니다.' : '벽 통과 방지가 꺼졌습니다.',
+          true
+        );
       });
 
       function rotateActive(deg) {
@@ -2014,6 +2996,15 @@
         const item = furnState.items.find((it) => it.id === furnState.selectedId);
         if (!item) return;
         item.rot = ((item.rot || 0) + deg) % 360;
+        const res = resolveWallCollision(item.x, item.z, item);
+        item.x = res.x;
+        item.z = res.z;
+        if (res.hit) {
+          setSelBoxColor(0xc94040);
+          showFurnStatus('벽에 닿아 회전 후 위치가 자동 조정되었습니다.');
+        } else {
+          setSelBoxColor(0xb57745);
+        }
         rebuildPlacedFurniture();
       }
 
@@ -2040,6 +3031,9 @@
           x: item.x + 0.25,
           z: item.z + 0.25
         };
+        const res = resolveWallCollision(copy.x, copy.z, copy);
+        copy.x = res.x;
+        copy.z = res.z;
         furnState.items.push(copy);
         rebuildPlacedFurniture();
         selectFurniture(copy.id);
@@ -2048,14 +3042,18 @@
         if (!furnState.selectedId) return;
         furnState.items = furnState.items.filter((it) => it.id !== furnState.selectedId);
         furnState.selectedId = null;
+        syncPhotoUI();
         rebuildPlacedFurniture();
       };
       document.getElementById('btn-clear-furn').onclick = () => {
         furnState.items = [];
         furnState.selectedId = null;
+        syncPhotoUI();
         rebuildPlacedFurniture();
       };
 
+      syncDimSliders(furnWEl.value, furnDEl.value, furnHEl.value);
+      syncPhotoUI();
       loadFurniture();
       rebuildPlacedFurniture();
 
@@ -2148,8 +3146,14 @@
         if (furnState.placing && furnState.ghostGroup) {
           const pt = pickFloor(e.clientX, e.clientY) || pickFloorPlane(e.clientX, e.clientY);
           if (pt) {
+            const ghostSpec = {
+              w: clampDim(furnWEl.value, 100, 6000, 1000),
+              d: clampDim(furnDEl.value, 20, 6000, 500),
+              rot: furnState.ghostRotDeg
+            };
+            const res = resolveWallCollision(pt.x - OFFSET_X, pt.z - OFFSET_Z, ghostSpec);
             furnState.ghostGroup.visible = true;
-            furnState.ghostGroup.position.set(pt.x - OFFSET_X, 0.04, pt.z - OFFSET_Z);
+            furnState.ghostGroup.position.set(res.x, 0.04, res.z);
           }
           return;
         }
@@ -2158,9 +3162,13 @@
           const item = furnState.items.find((it) => it.id === furnState.dragging.id);
           const obj = placedGroup.children.find((ch) => ch.userData.furnId === furnState.dragging.id);
           if (pt && item && obj) {
-            item.x = Math.max(-1.0, Math.min(9.5, pt.x - OFFSET_X + furnState.dragging.dx));
-            item.z = Math.max(-0.5, Math.min(13.0, pt.z - OFFSET_Z + furnState.dragging.dz));
+            const targetX = Math.max(-1.0, Math.min(9.5, pt.x - OFFSET_X + furnState.dragging.dx));
+            const targetZ = Math.max(-0.5, Math.min(13.0, pt.z - OFFSET_Z + furnState.dragging.dz));
+            const res = moveWithWallCollision(item.x, item.z, targetX, targetZ, item);
+            item.x = res.x;
+            item.z = res.z;
             obj.position.set(item.x, 0.04, item.z);
+            setSelBoxColor(res.hit ? 0xc94040 : 0xb57745);
             furnState.selBox.setFromObject(obj);
           }
         }
@@ -2171,6 +3179,7 @@
         if (furnState.dragging) {
           furnState.dragging = null;
           controls.enabled = true;
+          setSelBoxColor(0xb57745);
           saveFurniture();
           return;
         }
@@ -2182,15 +3191,24 @@
             const newItem = {
               id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               kind: furnState.kind,
+              glb: furnState.draftPhoto ? null : (furnState.glb || null),
               name: furnNameEl.value.trim() || '가구',
-              w: clampDim(furnWEl.value, 150, 6000, 1000),
-              d: clampDim(furnDEl.value, 150, 6000, 500),
+              w: clampDim(furnWEl.value, 100, 6000, 1000),
+              d: clampDim(furnDEl.value, 20, 6000, 500),
               h: clampDim(furnHEl.value, 100, 2600, 800),
               color: furnColorEl.value || '#d8d0c5',
               x: pt.x - OFFSET_X,
               z: pt.z - OFFSET_Z,
               rot: furnState.ghostRotDeg
             };
+            if (furnState.draftPhoto) {
+              newItem.photoData = furnState.draftPhoto.dataUrl;
+              newItem.photoAspect = furnState.draftPhoto.aspect;
+              newItem.photoMode = furnState.draftPhoto.mode;
+            }
+            const res = resolveWallCollision(newItem.x, newItem.z, newItem);
+            newItem.x = res.x;
+            newItem.z = res.z;
             furnState.items.push(newItem);
             setPlacingMode(false);
             if (window.innerWidth <= 900) {
@@ -2199,6 +3217,7 @@
             }
             rebuildPlacedFurniture();
             selectFurniture(newItem.id);
+            if (res.hit) showFurnStatus('벽에 닿아 안쪽으로 자동 배치되었습니다.');
             spawnPin(e.clientX, e.clientY);
             return;
           }
